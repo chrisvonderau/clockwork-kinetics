@@ -1,1183 +1,3287 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Clockwork Kinetics</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts for retro industrial feel -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-  <!-- FontAwesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#120c08">
+<title>Clockwork Kinetics — Master Horologist Edition</title>
+<style>
+:root {
+  --bg: #100b07;
+  --panel: rgba(22, 15, 10, 0.94);
+  --panel-hi: rgba(36, 25, 17, 0.98);
+  --brass: #e4b653;
+  --brass-hi: #ffe08a;
+  --brass-dim: #8c6928;
+  --copper: #d47942;
+  --steel: #8899ac;
+  --ink: #f5ead6;
+  --muted: #b5a38d;
+  --good: #4ade80;
+  --cyan: #5ce1e6;
+  --bad: #f87171;
+  --line: rgba(228, 182, 83, 0.28);
+  --f-display: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+  --f-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  --f-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+html, body {
+  margin: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink); font-family: var(--f-ui);
+  touch-action: none; overscroll-behavior: none;
+}
+#app {
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: var(--sat) var(--sar) var(--sab) var(--sal);
+  background: radial-gradient(ellipse at 50% 38%, #2d1d13 0%, #170e09 60%, #0a0604 100%);
+}
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; touch-action: manipulation; }
+button:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
+[hidden] { display: none !important; }
 
-  <style>
-    body {
-      font-family: 'Share Tech Mono', monospace;
-      user-select: none;
-      -webkit-user-select: none;
-      background-color: #1a110b;
-      color: #e2d1c3;
-      overflow: hidden;
-    }
-    
-    h1, h2, h3, .font-cinzel {
-      font-family: 'Cinzel', serif;
-    }
+/* Top Navigation Bar */
+.topbar {
+  display: flex; align-items: center; gap: 8px; padding: 6px 14px;
+  background: linear-gradient(180deg, rgba(24, 16, 11, 0.98), rgba(18, 12, 8, 0.88));
+  border-bottom: 1.5px solid var(--line); z-index: 10; min-height: 52px; flex-wrap: wrap;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+}
+.brand {
+  display: flex; align-items: center; gap: 8px; padding-right: 10px;
+  border-right: 1px solid var(--line);
+}
+.brand-gear {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle, #ffe08a 0 28%, #b78128 30% 68%, #473012 70%);
+  border: 2px dashed var(--brass);
+  box-shadow: 0 0 10px rgba(228, 182, 83, 0.35);
+  animation: spinSlow 14s linear infinite;
+}
+@keyframes spinSlow { to { transform: rotate(360deg); } }
+.brand h1 {
+  margin: 0; font-family: var(--f-display); font-size: clamp(14px, 1.8vw, 19px);
+  letter-spacing: 0.08em; color: var(--brass-hi); white-space: nowrap;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+}
+.lvl-pill {
+  display: flex; align-items: center; gap: 8px; padding: 5px 12px;
+  background: rgba(255, 255, 255, 0.05); border: 1.5px solid var(--line); border-radius: 10px;
+  min-width: 0; max-width: 440px; transition: all 0.15s;
+}
+.lvl-pill:hover { border-color: var(--brass); background: rgba(228, 182, 83, 0.12); transform: translateY(-1px); }
+.lvl-num {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+  color: #1b1106; background: linear-gradient(180deg, #ffe08a, #d49f33); padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.lvl-name { font-weight: 700; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stars-mini { color: var(--brass-hi); font-size: 13px; letter-spacing: 1.5px; white-space: nowrap; }
 
-    /* Wood workbench texture overlay */
-    .wood-bg {
-      background-color: #2a1b12;
-      background-image: 
-        radial-gradient(ellipse at center, rgba(42, 27, 18, 0.4) 0%, rgba(15, 9, 5, 0.95) 100%),
-        repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 0, 0, 0.15) 3px, rgba(0, 0, 0, 0.15) 6px);
-    }
+.goal-chip {
+  display: flex; align-items: center; gap: 8px; padding: 5px 12px;
+  background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(228, 182, 83, 0.2); border-radius: 10px;
+  font-size: 12.5px; color: var(--ink); flex: 1; min-width: 170px;
+}
+.goal-chip b { color: var(--brass-hi); }
+.par-badge {
+  font-family: var(--f-mono); font-size: 11px; font-weight: 700;
+  padding: 2.5px 8px; border-radius: 999px; background: rgba(228, 182, 83, 0.16);
+  border: 1px solid rgba(228, 182, 83, 0.4); color: var(--brass-hi); white-space: nowrap;
+}
+.par-badge.over { color: var(--muted); border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); }
 
-    /* Metal UI panel styling */
-    .metal-panel {
-      background: linear-gradient(145deg, #3a3f47, #24272c);
-      border: 2px solid #5a616d;
-      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.2), inset -1px -1px 0px rgba(0,0,0,0.5), 0 8px 20px rgba(0,0,0,0.7);
-    }
+/* Sandbox Toolbar Extras */
+.sandbox-toolbar {
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.sandbox-toolbar select {
+  font-size: 12px; font-weight: 700; color: var(--brass-hi);
+  background: rgba(30, 20, 14, 0.95); border: 1.5px solid var(--brass); border-radius: 8px;
+  padding: 4px 8px; cursor: pointer; outline: none;
+}
 
-    .brass-panel {
-      background: linear-gradient(145deg, #b8860b, #785807);
-      border: 2px solid #e6c667;
-      box-shadow: inset 1px 1px 0px rgba(255,255,255,0.4), inset -1px -1px 0px rgba(0,0,0,0.6), 0 6px 15px rgba(0,0,0,0.6);
-      color: #2a1b04;
-    }
+.top-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+.tbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 34px; padding: 0 10px; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
+  border: 1px solid rgba(228, 182, 83, 0.25);
+  font-size: 12px; font-weight: 700; color: var(--ink); transition: all 0.12s;
+  white-space: nowrap;
+}
+.tbtn:hover:not(:disabled) { background: rgba(228, 182, 83, 0.18); border-color: var(--brass); transform: translateY(-1px); }
+.tbtn:disabled { opacity: 0.35; cursor: default; }
+.tbtn.on { background: rgba(228, 182, 83, 0.25); border-color: var(--brass); color: var(--brass-hi); box-shadow: 0 0 10px rgba(228, 182, 83, 0.25); }
+.tbtn.frozen { background: rgba(92, 225, 230, 0.2); border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 10px rgba(92, 225, 230, 0.2); }
+.tbtn.hint { border-color: rgba(92, 225, 230, 0.5); color: #bff8fa; }
 
-    /* Steampunk / Erector button styling */
-    .btn-metal {
-      background: linear-gradient(180deg, #525964 0%, #31363e 100%);
-      border: 2px solid #7d8796;
-      box-shadow: 0 4px 0 #181b1f, 0 5px 10px rgba(0,0,0,0.5);
-      transition: all 0.08s ease;
-    }
-    .btn-metal:hover {
-      background: linear-gradient(180deg, #626a77 0%, #3c424c 100%);
-      border-color: #9cb0c9;
-    }
-    .btn-metal:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #181b1f, 0 2px 5px rgba(0,0,0,0.5);
-    }
+/* Stage & Pegboard */
+.stage-wrap {
+  position: relative; min-height: 0; min-width: 0;
+  display: flex; align-items: center; justify-content: center; padding: 6px;
+}
+#board {
+  display: block; max-width: 100%; max-height: 100%;
+  border-radius: 16px;
+  box-shadow: 0 22px 65px rgba(0, 0, 0, 0.8), inset 0 0 0 2px rgba(228, 182, 83, 0.35), inset 0 0 35px rgba(0, 0, 0, 0.75);
+  background: #17100b;
+  cursor: grab;
+}
+#board.dragging { cursor: grabbing; }
+#board.wiring { cursor: crosshair; }
 
-    .btn-brass {
-      background: linear-gradient(180deg, #d4af37 0%, #997a15 100%);
-      border: 2px solid #f9e29c;
-      color: #291a03;
-      font-weight: bold;
-      box-shadow: 0 4px 0 #594506, 0 5px 10px rgba(0,0,0,0.5);
-      transition: all 0.08s ease;
-    }
-    .btn-brass:hover {
-      background: linear-gradient(180deg, #e5c148 0%, #b38f1a 100%);
-      border-color: #fff2c4;
-    }
-    .btn-brass:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #594506, 0 2px 5px rgba(0,0,0,0.5);
-    }
+/* Contextual Tutorial Banner */
+#tutorialTip {
+  position: absolute; top: 18px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px; padding: 8px 18px; border-radius: 999px;
+  background: linear-gradient(180deg, rgba(35, 24, 16, 0.96), rgba(20, 13, 8, 0.96));
+  border: 1.5px solid var(--brass);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(228, 182, 83, 0.3);
+  font-size: 13px; font-weight: 700; color: var(--brass-hi); z-index: 12;
+  pointer-events: auto; animation: tipBounce 2s ease-in-out infinite alternate;
+}
+@keyframes tipBounce {
+  0% { transform: translate(-50%, 0); }
+  100% { transform: translate(-50%, -4px); }
+}
+#tutorialTip button {
+  font-size: 11px; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.12);
+  color: var(--ink);
+}
+#tutorialTip button:hover { background: rgba(248, 113, 113, 0.35); color: #fecaca; }
 
-    .btn-power-active {
-      background: linear-gradient(180deg, #28a745 0%, #145a23 100%) !important;
-      border-color: #62e37d !important;
-      color: #ffffff !important;
-      box-shadow: 0 0 15px rgba(40, 167, 69, 0.6), 0 4px 0 #0a2d11 !important;
-    }
+/* Floating Context Action Pill for selected part / belt */
+#ctxPill {
+  position: fixed; z-index: 18; display: flex; gap: 6px; align-items: center;
+  padding: 6px 10px; border-radius: 999px;
+  background: rgba(18, 12, 8, 0.95); border: 1.5px solid var(--brass);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75), 0 0 12px rgba(228, 182, 83, 0.3);
+  transform: translate(-50%, -100%); pointer-events: auto;
+}
+#ctxPill button {
+  padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(255, 255, 255, 0.08); color: var(--ink); white-space: nowrap; transition: all 0.12s;
+}
+#ctxPill button:hover { background: rgba(228, 182, 83, 0.3); color: var(--brass-hi); }
+#ctxPill button.del { background: rgba(248, 113, 113, 0.2); color: #fecaca; }
+#ctxPill button.del:hover { background: rgba(248, 113, 113, 0.45); }
 
-    /* Canvas styling */
-    canvas {
-      touch-action: none;
-      cursor: crosshair;
-    }
+/* Floating Hover Telemetry Badge */
+#hoverTip {
+  position: fixed; z-index: 15; pointer-events: none;
+  padding: 7px 12px; border-radius: 10px;
+  background: rgba(14, 10, 7, 0.95); border: 1.5px solid rgba(228, 182, 83, 0.5);
+  font-size: 12px; line-height: 1.4; color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65); white-space: nowrap;
+}
+#hoverTip b { color: var(--brass-hi); }
 
-    /* Custom scrollbar for inventory tray */
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #1e2126;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #4a515d;
-      border-radius: 4px;
-      border: 1px solid #6b7485;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #626a7a;
-    }
-  </style>
+/* Toast */
+#toast {
+  position: fixed; left: 50%; top: 66px; transform: translateX(-50%); z-index: 16;
+  pointer-events: none; padding: 8px 18px; border-radius: 999px;
+  background: rgba(20, 13, 8, 0.95); border: 1.5px solid var(--brass);
+  font-size: 13px; font-weight: 700; color: var(--brass-hi);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65), 0 0 12px rgba(228, 182, 83, 0.25);
+  opacity: 0; transition: opacity 0.2s; max-width: 90vw; text-align: center;
+}
+#toast.show { opacity: 1; }
+
+/* Bottom Parts Dock */
+.dock {
+  display: flex; align-items: center; gap: 10px; padding: 6px 14px;
+  background: linear-gradient(0deg, rgba(16, 11, 8, 0.98), rgba(24, 17, 12, 0.92));
+  border-top: 1.5px solid var(--line); z-index: 10; overflow-x: auto; overflow-y: hidden;
+  -webkit-overflow-scrolling: touch; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.5);
+}
+.dock-parts {
+  display: flex; align-items: stretch; gap: 7px; margin: 0 auto;
+}
+.part-card {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; min-width: 80px; padding: 6px 9px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(46, 32, 22, 0.9), rgba(26, 18, 12, 0.95));
+  border: 1.5px solid rgba(228, 182, 83, 0.3);
+  transition: transform 0.1s, border-color 0.14s, box-shadow 0.14s;
+  touch-action: none; flex: none;
+}
+.part-card:hover:not(.empty) { border-color: var(--brass); transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5); }
+.part-card.sel { border-color: var(--brass-hi); box-shadow: 0 0 0 2px rgba(255, 224, 138, 0.35), 0 6px 20px rgba(228, 182, 83, 0.25); }
+.part-card.empty { opacity: 0.32; cursor: not-allowed; }
+.part-card canvas { width: 38px; height: 38px; display: block; pointer-events: none; }
+.part-card .pname { font-size: 11px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+.part-card .psub { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.part-card .pcnt {
+  position: absolute; top: 4px; right: 5px; font-family: var(--f-mono);
+  font-size: 10px; font-weight: 800; color: var(--brass-hi);
+  background: rgba(0, 0, 0, 0.65); padding: 1px 5px; border-radius: 6px; border: 1px solid rgba(228, 182, 83, 0.3);
+}
+
+/* Modals & Overlays */
+.overlay {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(8, 5, 3, 0.82); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+}
+.modal {
+  width: min(720px, 100%); max-height: calc(100vh - 32px); overflow: auto;
+  background: linear-gradient(180deg, #261b13, #150e09);
+  border: 2px solid rgba(228, 182, 83, 0.5); border-radius: 20px;
+  padding: 24px 26px; box-shadow: 0 28px 85px rgba(0, 0, 0, 0.85);
+  touch-action: pan-y;
+}
+.modal h2 {
+  margin: 0 0 6px; font-family: var(--f-display); font-size: clamp(22px, 3.8vw, 32px);
+  color: var(--brass-hi); letter-spacing: 0.05em; text-align: center;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+.modal .sub { margin: 0 0 16px; color: var(--muted); text-align: center; font-size: 14px; line-height: 1.45; }
+.rules-row {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0 18px;
+}
+.rule-box {
+  background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px; text-align: center; font-size: 12.5px; line-height: 1.4;
+}
+.rule-box .ico { font-size: 24px; display: block; margin-bottom: 4px; }
+.rule-box b { color: var(--brass-hi); display: block; margin-bottom: 2px; }
+.m-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+.btn-pri {
+  padding: 11px 24px; border-radius: 12px; font-weight: 800; font-size: 14.5px; letter-spacing: 0.05em;
+  background: linear-gradient(180deg, #f5d47a, #c89333); color: #1c1003;
+  box-shadow: 0 4px 0 #6e4c12, 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+.btn-pri:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-pri:active { transform: translateY(2px); box-shadow: 0 2px 0 #6e4c12; }
+.btn-sec {
+  padding: 11px 20px; border-radius: 12px; font-weight: 700; font-size: 13.5px;
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.18); color: var(--ink);
+}
+.btn-sec:hover { border-color: var(--brass); background: rgba(228, 182, 83, 0.15); }
+
+/* Blueprint Share Textarea */
+.share-area {
+  width: 100%; height: 110px; font-family: var(--f-mono); font-size: 11px;
+  background: #0d0805; color: var(--brass-hi); border: 1.5px solid var(--line);
+  border-radius: 10px; padding: 10px; resize: none; margin: 10px 0; outline: none;
+}
+
+/* Chapter / Level Grid */
+.chap-hdr {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line);
+}
+.chap-hdr h3 { margin: 0; font-family: var(--f-display); font-size: 15px; color: var(--brass); letter-spacing: 0.06em; }
+.chap-hdr span { font-size: 12px; color: var(--muted); }
+.lvl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.lcard {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 4px;
+  padding: 9px; border-radius: 11px; text-align: left;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(228, 182, 83, 0.22);
+}
+.lcard:hover:not(.locked) { border-color: var(--brass-hi); background: rgba(228, 182, 83, 0.14); transform: translateY(-1px); }
+.lcard.cur { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+.lcard.locked { opacity: 0.35; cursor: not-allowed; }
+.lcard .ln { font-size: 10px; font-weight: 800; color: var(--muted); }
+.lcard .lt { font-size: 12px; font-weight: 700; color: var(--ink); line-height: 1.2; }
+.lcard .ls { font-size: 12.5px; color: var(--brass-hi); margin-top: auto; letter-spacing: 1px; }
+
+.win-stars { font-size: 44px; letter-spacing: 6px; color: var(--brass-hi); text-align: center; margin: 6px 0 10px; text-shadow: 0 0 28px rgba(255, 215, 100, 0.6); }
+.win-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0;
+  background: rgba(0, 0, 0, 0.35); border-radius: 12px; padding: 12px; border: 1px solid var(--line);
+  text-align: center;
+}
+.win-stats small { display: block; font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.win-stats b { font-size: 18px; color: var(--ink); font-family: var(--f-mono); }
+
+@media (max-width: 760px) {
+  .rules-row { grid-template-columns: 1fr; }
+  .lvl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .goal-chip { order: 10; flex-basis: 100%; }
+  .brand h1 { display: none; }
+}
+</style>
 </head>
-<body class="w-screen h-screen flex flex-col wood-bg select-none">
-
-  <!-- TOP HEADER / HUD BAR -->
-  <header class="h-16 metal-panel px-6 flex items-center justify-between z-10 shrink-0">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-full brass-panel flex items-center justify-center text-xl shadow-inner">
-        <i class="fa-solid fa-gear fa-spin" style="animation-duration: 10s;"></i>
-      </div>
-      <div>
-        <h1 class="text-xl font-black text-amber-200 tracking-wider font-cinzel leading-none">CLOCKWORK KINETICS</h1>
-        <span class="text-xs text-gray-400 font-mono">MECCANO MECHANICS SIMULATION</span>
-      </div>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-gear" aria-hidden="true"></div>
+      <h1>CLOCKWORK KINETICS</h1>
     </div>
-
-    <!-- Level Controls & HUD -->
-    <div class="flex items-center gap-4">
-      <div class="flex items-center gap-2 bg-black/40 px-3 py-1.5 rounded-lg border border-gray-700">
-        <label for="level-select" class="text-xs text-amber-400 uppercase font-bold">Level:</label>
-        <select id="level-select" class="bg-gray-900 text-amber-200 text-sm px-2 py-1 rounded border border-amber-700/50 outline-none cursor-pointer">
-          <option value="1">1: Gear Train Basics</option>
-          <option value="2">2: Long Belt Link</option>
-          <option value="3">3: Speed & Direction Shift</option>
-          <option value="4">4: Chassis Obstacle</option>
-          <option value="0">Sandbox Mode</option>
-        </select>
-      </div>
-
-      <button id="btn-reset" class="btn-metal px-3 py-1.5 rounded text-xs text-gray-200 flex items-center gap-2" title="Reset Level Workspace">
-        <i class="fa-solid fa-rotate-left"></i> Reset
-      </button>
-
-      <button id="btn-clear" class="btn-metal px-3 py-1.5 rounded text-xs text-red-300 flex items-center gap-2" title="Clear All Custom Parts">
-        <i class="fa-solid fa-trash-can"></i> Clear
-      </button>
-
-      <div class="h-8 w-px bg-gray-700 mx-1"></div>
-
-      <!-- MASTER POWER SWITCH -->
-      <button id="btn-power" class="btn-brass px-6 py-2 rounded-lg text-sm flex items-center gap-3 tracking-wide">
-        <i id="power-icon" class="fa-solid fa-play"></i>
-        <span id="power-text">ENGAGE MOTOR</span>
-        <span class="text-[10px] opacity-60 bg-black/30 px-1.5 py-0.5 rounded font-mono">[SPACE]</span>
-      </button>
+    <button id="btnLevels" class="lvl-pill" title="Select Chapter & Level">
+      <span id="uiLvlNum" class="lvl-num">LVL 1</span>
+      <span id="uiLvlName" class="lvl-name">First Mesh</span>
+      <span id="uiLvlStars" class="stars-mini">☆☆☆</span>
+    </button>
+    <div class="goal-chip">
+      <span id="uiGoal">Connect the motor to the chime bell.</span>
+      <span id="uiPar" class="par-badge">0 / 1 par</span>
+    </div>
+    <div id="sandboxBar" class="sandbox-toolbar" hidden>
+      <select id="selPreset" title="Load Machine Blueprint">
+        <option value="">⚙️ Blueprint Presets...</option>
+        <option value="piston">Twin-Piston Forge</option>
+        <option value="escapement">Clocktower Escapement</option>
+        <option value="dynamo">Twin-Dynamo Overdrive</option>
+        <option value="orrery">Grand Orrery Transmission</option>
+      </select>
+      <button id="btnShare" class="tbtn" title="Export or Import Machine Blueprint">📋 Share</button>
+    </div>
+    <div class="top-actions">
+      <button id="btnFreeze" class="tbtn" title="Freeze / Live Workbench (Space)">⏸ Live</button>
+      <button id="btnSpeed" class="tbtn" title="Simulation Speed (0.25×, 0.5×, 1×, 2×)">1×</button>
+      <button id="btnHint" class="tbtn hint" title="Show Ghost Blueprint Hint (H)">💡 Hint</button>
+      <button id="btnUndo" class="tbtn" title="Undo (Ctrl+Z)" disabled>↩</button>
+      <button id="btnRedo" class="tbtn" title="Redo (Ctrl+Y)" disabled>↪</button>
+      <button id="btnClear" class="tbtn" title="Clear Your Parts">Clear</button>
+      <button id="btnSound" class="tbtn on" title="Toggle Sound">🔊</button>
+      <button id="btnHelp" class="tbtn" title="How to Play">?</button>
     </div>
   </header>
 
-  <!-- MAIN WORKSPACE LAYOUT -->
-  <div class="flex-1 flex overflow-hidden relative">
+  <main class="stage-wrap">
+    <div id="tutorialTip" hidden>
+      <span id="tutorialText">💡 Tip: Drag a Small Gear between the motor and bell!</span>
+      <button id="btnDismissTip">✕</button>
+    </div>
+    <canvas id="board"></canvas>
+  </main>
 
-    <!-- LEFT COMPONENT TRAY / PALETTE -->
-    <aside class="w-64 metal-panel border-r-2 border-gray-700 flex flex-col z-10 shrink-0">
-      <div class="p-3 bg-black/30 border-b border-gray-700 flex items-center justify-between">
-        <h2 class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-          <i class="fa-solid fa-toolbox"></i> Erect-Set Parts Bin
-        </h2>
-        <span class="text-[10px] text-gray-400">Click / Drag</span>
+  <footer class="dock" id="dock">
+    <div class="dock-parts" id="dockParts"></div>
+  </footer>
+</div>
+
+<div id="ctxPill" hidden></div>
+<div id="hoverTip" hidden></div>
+<div id="toast"></div>
+
+<!-- Welcome Overlay -->
+<div id="ovWelcome" class="overlay">
+  <div class="modal">
+    <h2>Clockwork Kinetics</h2>
+    <p class="sub">Build wild mechanical contraptions in seconds—zero engineering degree required. Drag parts onto the live pegboard and watch power flow.</p>
+    <div class="rules-row">
+      <div class="rule-box">
+        <span class="ico">⚙️</span>
+        <b>Snap &amp; Stack</b>
+        Drag gears from the tray—they snap to exact teeth. Drop one wheel on another to <b>stack</b> on the same axle!
       </div>
-
-      <div id="parts-tray" class="flex-1 overflow-y-auto p-3 space-y-3">
-        <!-- Gear Small -->
-        <div data-type="gear-small" class="tray-item bg-gray-800/80 hover:bg-gray-700/80 p-2.5 rounded-lg border border-gray-600 cursor-grab flex items-center gap-3 transition">
-          <div class="w-10 h-10 rounded bg-amber-900/40 border border-amber-600/50 flex items-center justify-center text-amber-400 text-lg">
-            <i class="fa-solid fa-gear"></i>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-200">Small Brass Gear</div>
-            <div class="text-[10px] text-gray-400">12 Teeth | Radius: 30px</div>
-          </div>
-        </div>
-
-        <!-- Gear Medium -->
-        <div data-type="gear-medium" class="tray-item bg-gray-800/80 hover:bg-gray-700/80 p-2.5 rounded-lg border border-gray-600 cursor-grab flex items-center gap-3 transition">
-          <div class="w-10 h-10 rounded bg-amber-900/40 border border-amber-600/50 flex items-center justify-center text-amber-400 text-xl">
-            <i class="fa-solid fa-gear"></i>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-200">Medium Steel Gear</div>
-            <div class="text-[10px] text-gray-400">24 Teeth | Radius: 50px</div>
-          </div>
-        </div>
-
-        <!-- Gear Large -->
-        <div data-type="gear-large" class="tray-item bg-gray-800/80 hover:bg-gray-700/80 p-2.5 rounded-lg border border-gray-600 cursor-grab flex items-center gap-3 transition">
-          <div class="w-10 h-10 rounded bg-amber-900/40 border border-amber-600/50 flex items-center justify-center text-amber-400 text-2xl">
-            <i class="fa-solid fa-gear"></i>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-200">Large Iron Gear</div>
-            <div class="text-[10px] text-gray-400">36 Teeth | Radius: 70px</div>
-          </div>
-        </div>
-
-        <!-- Pulley Wheel -->
-        <div data-type="pulley" class="tray-item bg-gray-800/80 hover:bg-gray-700/80 p-2.5 rounded-lg border border-gray-600 cursor-grab flex items-center gap-3 transition">
-          <div class="w-10 h-10 rounded bg-gray-900 border border-gray-500 flex items-center justify-center text-gray-300 text-lg">
-            <i class="fa-solid fa-circle-dot"></i>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-200">Belt Pulley</div>
-            <div class="text-[10px] text-gray-400">Axle Mount | Drive Hub</div>
-          </div>
-        </div>
-
-        <!-- Belt Connector Tool -->
-        <div id="tool-belt" class="tray-item bg-gray-800/80 hover:bg-gray-700/80 p-2.5 rounded-lg border border-amber-600/60 cursor-pointer flex items-center gap-3 transition">
-          <div class="w-10 h-10 rounded bg-amber-950/60 border border-amber-500 flex items-center justify-center text-amber-400 text-base">
-            <i class="fa-solid fa-link"></i>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-300">Rubber Belt</div>
-            <div class="text-[10px] text-gray-400">Click 2 Pulleys to Link</div>
-          </div>
-        </div>
-
-        <!-- Steel Beam Linkage -->
-        <div data-type="beam" class="tray-item bg-gray-800/80 hover:bg-gray-700/80 p-2.5 rounded-lg border border-gray-600 cursor-grab flex items-center gap-3 transition">
-          <div class="w-10 h-10 rounded bg-gray-900 border border-gray-500 flex items-center justify-center text-gray-400 text-lg">
-            <i class="fa-solid fa-minus rotate-45"></i>
-          </div>
-          <div>
-            <div class="text-xs font-bold text-amber-200">Perforated Girder</div>
-            <div class="text-[10px] text-gray-400">Steel Bar with Pin Holes</div>
-          </div>
-        </div>
+      <div class="rule-box">
+        <span class="ico">➰</span>
+        <b>Drag Belts &amp; Rods</b>
+        Tap any wheel (or select Belt / Rod) and connect to another wheel. Click a belt to <b>Cross-Twist 🔁</b>!
       </div>
-
-      <!-- INSTRUCTIONS BOX -->
-      <div class="p-3 bg-black/40 border-t border-gray-700 text-[11px] text-gray-300 space-y-1.5">
-        <div class="font-bold text-amber-400 flex items-center gap-1.5">
-          <i class="fa-solid fa-circle-info"></i> Controls Guide:
-        </div>
-        <div>• <b>Drag Parts:</b> Snap to pegboard grid.</div>
-        <div>• <b>Select Part:</b> Press <kbd class="px-1 bg-gray-800 rounded border border-gray-600">R</kbd> or Scroll Trackpad to rotate beams.</div>
-        <div>• <b>Delete:</b> Select item & press <kbd class="px-1 bg-gray-800 rounded border border-gray-600">DEL</kbd> / <kbd class="px-1 bg-gray-800 rounded border border-gray-600">Backspace</kbd>.</div>
-        <div>• <b>Spacebar:</b> Toggle Kinetic Engine.</div>
+      <div class="rule-box">
+        <span class="ico">⚡💪</span>
+        <b>Big ↔ Small</b>
+        <b>Big → Small</b> spins <b>Faster ⚡</b>.<br>
+        <b>Small → Big</b> pulls <b>Stronger 💪</b>.
       </div>
-    </aside>
-
-    <!-- CENTER CANVAS WORKBENCH -->
-    <main class="flex-1 relative flex flex-col items-center justify-center overflow-hidden">
-      
-      <!-- LEVEL OBJECTIVE BANNER -->
-      <div class="absolute top-4 left-6 right-6 z-10 pointer-events-none flex justify-between items-start">
-        <div class="bg-black/80 backdrop-blur-md border border-amber-600/50 px-4 py-2.5 rounded-xl shadow-2xl max-w-lg pointer-events-auto">
-          <div id="level-title" class="text-sm font-bold text-amber-300 font-cinzel">Level Objective</div>
-          <div id="level-desc" class="text-xs text-gray-300 mt-0.5">Connect the Steam Engine to the Brass Chime Bell using gears.</div>
-        </div>
-
-        <!-- LIVE TELEMETRY DISPLAY -->
-        <div class="bg-black/80 backdrop-blur-md border border-gray-700 px-4 py-2.5 rounded-xl shadow-2xl text-right font-mono text-xs space-y-1">
-          <div class="text-gray-400 text-[10px] uppercase tracking-wider font-bold">Kinetic Diagnostics</div>
-          <div class="text-emerald-400">Motor Speed: <span id="telemetry-rpm" class="font-bold">120 RPM</span></div>
-          <div class="text-amber-300">Target State: <span id="telemetry-target" class="font-bold text-red-400">INACTIVE</span></div>
-        </div>
-      </div>
-
-      <!-- THE WORKBENCH CANVAS -->
-      <canvas id="workbench" class="w-full h-full block"></canvas>
-
-      <!-- VICTORY OVERLAY -->
-      <div id="victory-modal" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm z-30 flex items-center justify-center p-4">
-        <div class="brass-panel p-8 rounded-2xl max-w-md text-center shadow-2xl border-4 border-amber-300 transform scale-100 transition-all">
-          <div class="w-16 h-16 rounded-full bg-amber-200 border-2 border-amber-700 mx-auto flex items-center justify-center text-3xl text-amber-900 shadow-lg mb-4">
-            <i class="fa-solid fa-bell-concierge fa-bounce"></i>
-          </div>
-          <h2 class="text-2xl font-black text-amber-950 font-cinzel mb-1">KINETIC SUCCESS!</h2>
-          <p class="text-xs text-amber-900 font-bold mb-4">Mechanism fully connected & objective achieved!</p>
-          <p id="victory-desc" class="text-sm text-amber-900 mb-6 bg-amber-100/60 p-3 rounded-lg border border-amber-700/30">
-            The kinetic transfer completed seamlessly, ringing the master chime at target frequency.
-          </p>
-          <div class="flex justify-center gap-4">
-            <button id="btn-next-level" class="btn-metal px-6 py-2.5 rounded-lg text-sm text-amber-200 font-bold flex items-center gap-2">
-              Next Level <i class="fa-solid fa-arrow-right"></i>
-            </button>
-          </div>
-        </div>
-      </div>
-    </main>
+    </div>
+    <div class="m-actions">
+      <button id="btnStartPlay" class="btn-pri">Start Workshop</button>
+      <button id="btnOpenMapFromWelcome" class="btn-sec">Choose Level (20 + Sandbox)</button>
+    </div>
   </div>
+</div>
 
-  <script>
-    /* ========================================================================
-       CLOCKWORK KINETICS - ENGINE & GAME LOGIC
-       ======================================================================== */
+<!-- Level Select Overlay -->
+<div id="ovLevels" class="overlay" hidden>
+  <div class="modal">
+    <h2>Workshop Blueprints</h2>
+    <p class="sub" id="uiTotalStars">0 / 60 ★ Earned • Complete puzzles to unlock new toys—or jump straight into Sandbox!</p>
+    <div id="levelList"></div>
+    <div class="m-actions">
+      <button id="btnSandbox" class="btn-pri">Open Master Sandbox</button>
+      <button id="btnCloseLevels" class="btn-sec">Back</button>
+    </div>
+  </div>
+</div>
 
-    // --- Audio System (Web Audio API Procedural Audio) ---
-    class AudioController {
-      constructor() {
-        this.ctx = null;
-        this.motorOsc = null;
-        this.motorGain = null;
-        this.initialized = false;
-      }
+<!-- Victory Overlay -->
+<div id="ovWin" class="overlay" hidden>
+  <div class="modal">
+    <h2 id="winTitle">Contraption Complete!</h2>
+    <div class="win-stars" id="winStars">★★★</div>
+    <p class="sub" id="winSub">Every mechanism is running in harmony.</p>
+    <div class="win-stats">
+      <div><small>Parts Used</small><b id="winUsed">1</b></div>
+      <div><small>Master Par</small><b id="winPar">1</b></div>
+      <div><small>Best Record</small><b id="winBest">1</b></div>
+    </div>
+    <div class="m-actions">
+      <button id="btnNextLvl" class="btn-pri">Next Blueprint →</button>
+      <button id="btnKeepTinkering" class="btn-sec">Keep Tinkering</button>
+      <button id="btnWinLevels" class="btn-sec">All Levels</button>
+    </div>
+  </div>
+</div>
 
-      init() {
-        if (this.initialized) return;
-        try {
-          const AudioContext = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AudioContext();
-          this.initialized = true;
-        } catch (e) {
-          console.warn("Web Audio API not supported", e);
-        }
-      }
+<!-- Share / Import Blueprint Modal -->
+<div id="ovShare" class="overlay" hidden>
+  <div class="modal">
+    <h2>Machine Blueprint</h2>
+    <p class="sub">Copy this blueprint code to save or share your machine, or paste one here to load it!</p>
+    <textarea id="txtShare" class="share-area" spellcheck="false"></textarea>
+    <div class="m-actions">
+      <button id="btnCopyShare" class="btn-pri">Copy to Clipboard</button>
+      <button id="btnLoadShare" class="btn-sec">Load Pasted Machine</button>
+      <button id="btnCloseShare" class="btn-sec">Close</button>
+    </div>
+  </div>
+</div>
 
-      playClick() {
-        if (!this.initialized) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(400, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(80, this.ctx.currentTime + 0.04);
-        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.04);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.04);
-      }
+<script id="engine-core">
+window.ClockworkEngine = (function () {
+  'use strict';
 
-      playSnap() {
-        if (!this.initialized) return;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(200, this.ctx.currentTime + 0.06);
-        gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + 0.06);
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start();
-        osc.stop(this.ctx.currentTime + 0.06);
-      }
+  var COLS = 24, ROWS = 14, CELL = 40;
+  var BASE_OMEGA = 1.6; // rad/s base motor angular speed
+  var REVERSE_CYCLE = 4.4, PULSE_CYCLE = 3.0; // seconds per full motor cycle
 
-      startMotorSound() {
-        if (!this.initialized) this.init();
-        if (this.motorOsc || !this.ctx) return;
-        
-        this.motorOsc = this.ctx.createOscillator();
-        this.motorGain = this.ctx.createGain();
-        this.motorOsc.type = 'sawtooth';
-        this.motorOsc.frequency.setValueAtTime(55, this.ctx.currentTime); // Low engine hum
+  var PART_DEFS = {
+    'motor':    { name: 'Steam Motor',   r: 2, teeth: 24, layer: 'back', fixed: true,  beltRadius: 1.4, desc: 'Source power' },
+    'gear-s':   { name: 'Small Gear',    r: 1, teeth: 12, layer: 'any',  beltRadius: 0.75, desc: '12T • Fast' },
+    'gear-m':   { name: 'Medium Gear',   r: 2, teeth: 24, layer: 'any',  beltRadius: 1.3,  desc: '24T • Balanced' },
+    'gear-l':   { name: 'Large Gear',    r: 3, teeth: 36, layer: 'any',  beltRadius: 2.0,  desc: '36T • Torque' },
+    'pulley-s': { name: 'Small Pulley',  r: 1, teeth: 0,  layer: 'any',  beltRadius: 0.9,  desc: 'Fast belt hub' },
+    'pulley-l': { name: 'Large Pulley',  r: 2, teeth: 0,  layer: 'any',  beltRadius: 1.8,  desc: 'Torque belt hub' },
+    'ratchet':  { name: 'Ratchet',       r: 2, teeth: 24, layer: 'any',  beltRadius: 1.3,  desc: 'One-way clutch' },
+    'flywheel': { name: 'Flywheel',      r: 2, teeth: 24, layer: 'any',  beltRadius: 1.5,  desc: 'Stores momentum' },
+    'chime':    { name: 'Chime Bell',    r: 2, teeth: 24, layer: 'both', fixed: true,  beltRadius: 1.4, desc: 'Ring to win' },
+    'dynamo':   { name: 'Arc Dynamo',    r: 1, teeth: 12, layer: 'both', fixed: true,  beltRadius: 0.85, desc: 'Needs Speed ⚡' },
+    'winch':    { name: 'Cargo Winch',   r: 3, teeth: 36, layer: 'both', fixed: true,  beltRadius: 2.0,  desc: 'Needs Strength 💪' },
+    'bellows':  { name: 'Forge Bellows', r: 2, teeth: 0,  layer: 'both', fixed: true,  beltRadius: 0,    desc: 'Needs Crank Rod' },
+    'musicbox': { name: 'Music Box',     r: 2, teeth: 24, layer: 'both', fixed: true,  beltRadius: 1.4,  desc: 'Play melody' }
+  };
 
-        // Filter for mechanical muffling
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(350, this.ctx.currentTime);
+  function isGearType(type) {
+    return type === 'motor' || type === 'gear-s' || type === 'gear-m' || type === 'gear-l' ||
+           type === 'ratchet' || type === 'flywheel' ||
+           type === 'chime' || type === 'dynamo' || type === 'winch' || type === 'musicbox';
+  }
 
-        this.motorGain.gain.setValueAtTime(0.01, this.ctx.currentTime);
-        this.motorGain.gain.linearRampToValueAtTime(0.08, this.ctx.currentTime + 0.3);
+  function isTargetType(type) {
+    return type === 'chime' || type === 'dynamo' || type === 'winch' || type === 'bellows' || type === 'musicbox';
+  }
 
-        this.motorOsc.connect(filter);
-        filter.connect(this.motorGain);
-        this.motorGain.connect(this.ctx.destination);
-        this.motorOsc.start();
-      }
+  function canAcceptBelt(part) {
+    return !!part && PART_DEFS[part.type].beltRadius > 0;
+  }
 
-      stopMotorSound() {
-        if (this.motorOsc && this.ctx) {
-          this.motorGain.gain.linearRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
-          setTimeout(() => {
-            if (this.motorOsc) {
-              this.motorOsc.stop();
-              this.motorOsc.disconnect();
-              this.motorOsc = null;
-              this.motorGain = null;
-            }
-          }, 200);
-        }
-      }
+  function canAcceptRod(part) {
+    return !!part && part.type !== 'bellows' ? (PART_DEFS[part.type].r > 0) : true;
+  }
 
-      playChime() {
-        if (!this.initialized) return;
-        const now = this.ctx.currentTime;
-        // Two harmonizing sine waves for clear brass bell chime
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.08);
-          gain.gain.setValueAtTime(0.3, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 1.5);
-          osc.connect(gain);
-          gain.connect(this.ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 1.5);
-        });
-      }
-    }
+  function layersOverlap(l1, l2) {
+    return l1 === 'both' || l2 === 'both' || l1 === l2;
+  }
 
-    const audio = new AudioController();
+  function rectContainsCircle(rect, gx, gy, r) {
+    var cx = Math.max(rect.x, Math.min(gx, rect.x + rect.w));
+    var cy = Math.max(rect.y, Math.min(gy, rect.y + rect.h));
+    var dx = gx - cx, dy = gy - cy;
+    return (dx * dx + dy * dy) < (r - 0.12) * (r - 0.12);
+  }
 
-    // --- Game Engine Variables ---
-    const canvas = document.getElementById('workbench');
-    const ctx = canvas.getContext('2d');
-
-    const GRID_SIZE = 25; // Snap grid step
-    let isRunning = false;
-    let currentLevel = 1;
-    let components = [];
-    let belts = [];
-    let obstacles = [];
-    let selectedComponent = null;
-    let draggingComponent = null;
-    let dragOffset = { x: 0, y: 0 };
-    let beltSourcePulley = null;
-    let isBeltToolActive = false;
-    let particles = [];
-
-    // Level Target Parameters
-    let targetComponent = null;
-    let motorComponent = null;
-    let levelCompleted = false;
-
-    // --- Component Definitions ---
-    class Component {
-      constructor(id, type, x, y, radius = 30) {
-        this.id = id || Math.random().toString(36).substr(2, 9);
-        this.type = type; // 'gear-small', 'gear-medium', 'gear-large', 'pulley', 'beam', 'motor', 'target-bell'
-        this.x = Math.round(x / GRID_SIZE) * GRID_SIZE;
-        this.y = Math.round(y / GRID_SIZE) * GRID_SIZE;
-        this.radius = radius;
-        this.rotation = 0; // In Radians
-        this.angularVelocity = 0; // Speed & Direction (+/-)
-        this.teeth = type === 'gear-small' ? 12 : (type === 'gear-medium' ? 24 : 36);
-        this.isFixed = false; // Cannot be dragged if true (Motor/Target)
-        this.beamLength = 150;
-        this.beamAngle = 0; // Angle for structural beams
-        this.isPowered = false;
-      }
-
-      getDiameter() {
-        return this.radius * 2;
-      }
-    }
-
-    // --- Level Setup Configurations ---
-    const levelConfigs = {
-      1: {
-        title: "Level 1: Gear Train Basics",
-        desc: "Connect the Steam Motor on the left to the Brass Chime on the right using gears so they mesh together.",
-        setup: () => {
-          components = [];
-          belts = [];
-          obstacles = [];
-          
-          // Fixed Motor
-          motorComponent = new Component('motor', 'motor', 150, 300, 45);
-          motorComponent.isFixed = true;
-          components.push(motorComponent);
-
-          // Fixed Target Bell
-          targetComponent = new Component('bell', 'target-bell', 600, 300, 40);
-          targetComponent.isFixed = true;
-          targetComponent.targetDirection = 1; // Any direction
-          components.push(targetComponent);
-        },
-        checkVictory: () => {
-          return targetComponent && Math.abs(targetComponent.angularVelocity) > 0.01;
-        }
-      },
-      2: {
-        title: "Level 2: Long Distance Belt Link",
-        desc: "The gap between the Motor and Target is too wide for gears alone. Use Pulleys and a Rubber Belt to span the distance.",
-        setup: () => {
-          components = [];
-          belts = [];
-          obstacles = [];
-
-          motorComponent = new Component('motor', 'motor', 150, 200, 45);
-          motorComponent.isFixed = true;
-          components.push(motorComponent);
-
-          targetComponent = new Component('bell', 'target-bell', 750, 450, 40);
-          targetComponent.isFixed = true;
-          components.push(targetComponent);
-        },
-        checkVictory: () => {
-          return targetComponent && Math.abs(targetComponent.angularVelocity) > 0.01;
-        }
-      },
-      3: {
-        title: "Level 3: Speed & Direction Shift",
-        desc: "Make the Target Bell rotate CLOCKWISE (Right) at high speed. Combine small and large gears to step up the ratio!",
-        setup: () => {
-          components = [];
-          belts = [];
-          obstacles = [];
-
-          motorComponent = new Component('motor', 'motor', 150, 350, 45);
-          motorComponent.isFixed = true;
-          components.push(motorComponent);
-
-          targetComponent = new Component('bell', 'target-bell', 650, 350, 40);
-          targetComponent.isFixed = true;
-          targetComponent.requiredDirection = 1; // Must be positive (Clockwise)
-          targetComponent.minSpeed = 0.04;
-          components.push(targetComponent);
-        },
-        checkVictory: () => {
-          return targetComponent && targetComponent.angularVelocity > targetComponent.minSpeed;
-        }
-      },
-      4: {
-        title: "Level 4: Chassis Obstacle",
-        desc: "A solid steel chassis barrier blocks the direct path. Route your kinetic connection around the frame!",
-        setup: () => {
-          components = [];
-          belts = [];
-          obstacles = [];
-
-          motorComponent = new Component('motor', 'motor', 150, 180, 45);
-          motorComponent.isFixed = true;
-          components.push(motorComponent);
-
-          targetComponent = new Component('bell', 'target-bell', 650, 480, 40);
-          targetComponent.isFixed = true;
-          components.push(targetComponent);
-
-          // Central Steel Plate Obstacle
-          obstacles.push({ x: 340, y: 220, w: 160, h: 220 });
-        },
-        checkVictory: () => {
-          return targetComponent && Math.abs(targetComponent.angularVelocity) > 0.01;
-        }
-      },
-      0: {
-        title: "Sandbox Mode: Open Workbench",
-        desc: "Unlimited freedom! Build massive clockwork chains, gear reductions, and pulley networks.",
-        setup: () => {
-          components = [];
-          belts = [];
-          obstacles = [];
-
-          motorComponent = new Component('motor', 'motor', 150, 300, 45);
-          motorComponent.isFixed = true;
-          components.push(motorComponent);
-
-          targetComponent = new Component('bell', 'target-bell', 750, 300, 40);
-          targetComponent.isFixed = true;
-          components.push(targetComponent);
-        },
-        checkVictory: () => false
-      }
-    };
-
-    // --- Resize Canvas ---
-    function resizeCanvas() {
-      const container = canvas.parentElement;
-      canvas.width = container.clientWidth;
-      canvas.height = container.clientHeight;
-    }
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-
-    // --- Load Level ---
-    function loadLevel(lvl) {
-      currentLevel = lvl;
-      levelCompleted = false;
-      isRunning = false;
-      audio.stopMotorSound();
-
-      document.getElementById('level-select').value = lvl;
-      document.getElementById('victory-modal').classList.add('hidden');
-      updatePowerButtonUI();
-
-      const config = levelConfigs[lvl];
-      document.getElementById('level-title').innerText = config.title;
-      document.getElementById('level-desc').innerText = config.desc;
-
-      config.setup();
-    }
-
-    // --- Physics Propagation Algorithm ---
-    function updateKinematics() {
-      // Reset angular velocities
-      components.forEach(c => {
-        if (c.type !== 'motor') c.angularVelocity = 0;
-      });
-
-      if (!isRunning || !motorComponent) return;
-
-      // Motor constant drive speed
-      const MOTOR_SPEED = 0.05; // Base rotation radians/frame
-      motorComponent.angularVelocity = MOTOR_SPEED;
-
-      let visited = new Set();
-      let queue = [motorComponent];
-      visited.add(motorComponent.id);
-
-      // BFS to propagate rotation through gear meshing & belts
-      while (queue.length > 0) {
-        let current = queue.shift();
-
-        // 1. Check Gear Meshing (Physical contact between gear radii)
-        components.forEach(other => {
-          if (visited.has(other.id)) return;
-
-          // Beams don't mesh directly like gears
-          if (current.type === 'beam' || other.type === 'beam') return;
-
-          const dx = other.x - current.x;
-          const dy = other.y - current.y;
-          const dist = Math.hypot(dx, dy);
-
-          // Gear meshing distance tolerance (sum of radii ± grid snap buffer)
-          const targetDist = current.radius + other.radius;
-          if (Math.abs(dist - targetDist) < 14) {
-            // Opposite rotation direction for meshed gears
-            const gearRatio = current.radius / other.radius;
-            other.angularVelocity = -current.angularVelocity * gearRatio;
-            visited.add(other.id);
-            queue.push(other);
-
-            // Spawn subtle friction spark particles at contact point
-            if (Math.random() < 0.2) {
-              const midX = current.x + (dx * current.radius / dist);
-              const midY = current.y + (dy * current.radius / dist);
-              spawnSpark(midX, midY);
-            }
-          }
-        });
-
-        // 2. Check Belt Connections
-        belts.forEach(belt => {
-          let connected = null;
-          if (belt.p1.id === current.id && !visited.has(belt.p2.id)) {
-            connected = belt.p2;
-          } else if (belt.p2.id === current.id && !visited.has(belt.p1.id)) {
-            connected = belt.p1;
-          }
-
-          if (connected) {
-            // Belt transfers same direction rotation scaled by pulley ratio
-            const ratio = current.radius / connected.radius;
-            connected.angularVelocity = current.angularVelocity * ratio;
-            visited.add(connected.id);
-            queue.push(connected);
-          }
-        });
-      }
-
-      // Update rotation angles
-      components.forEach(c => {
-        c.rotation += c.angularVelocity;
-      });
-
-      // Update HUD telemetry
-      const rpm = Math.round(Math.abs((motorComponent.angularVelocity || 0) * 60 * 10));
-      document.getElementById('telemetry-rpm').innerText = isRunning ? `${rpm} RPM` : '0 RPM';
-      
-      const targetActive = targetComponent && Math.abs(targetComponent.angularVelocity) > 0.005;
-      const targetUI = document.getElementById('telemetry-target');
-      if (targetActive) {
-        targetUI.innerText = 'ACTIVE (POWERED)';
-        targetUI.className = 'font-bold text-emerald-400';
+  function segIntersectsRect(x1, y1, x2, y2, rect) {
+    var minX = rect.x + 0.08, maxX = rect.x + rect.w - 0.08;
+    var minY = rect.y + 0.08, maxY = rect.y + rect.h - 0.08;
+    if (minX >= maxX || minY >= maxY) return false;
+    var t0 = 0, t1 = 1, dx = x2 - x1, dy = y2 - y1;
+    var p = [-dx, dx, -dy, dy];
+    var q = [x1 - minX, maxX - x1, y1 - minY, maxY - y1];
+    for (var i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-9) {
+        if (q[i] < 0) return false;
       } else {
-        targetUI.innerText = 'INACTIVE';
-        targetUI.className = 'font-bold text-red-400';
-      }
-
-      // Check Victory condition for puzzle levels
-      if (isRunning && !levelCompleted && currentLevel !== 0) {
-        if (levelConfigs[currentLevel].checkVictory()) {
-          levelCompleted = true;
-          audio.playChime();
-          setTimeout(() => {
-            document.getElementById('victory-modal').classList.remove('hidden');
-          }, 400);
-        }
+        var r = q[i] / p[i];
+        if (p[i] < 0) { if (r > t1) return false; if (r > t0) t0 = r; }
+        else { if (r < t0) return false; if (r < t1) t1 = r; }
       }
     }
+    return t0 <= t1;
+  }
 
-    // --- Particle Effects ---
-    function spawnSpark(x, y) {
-      particles.push({
-        x: x,
-        y: y,
-        vx: (Math.random() - 0.5) * 2,
-        vy: (Math.random() - 0.5) * 2,
-        life: 1.0,
-        color: '#fce07e'
-      });
+  function inNoPegZone(level, gx, gy) {
+    var zones = level.noPegs || [];
+    for (var i = 0; i < zones.length; i++) {
+      var z = zones[i];
+      if (gx >= z.x && gx <= z.x + z.w && gy >= z.y && gy <= z.y + z.h) return true;
+    }
+    return false;
+  }
+
+  function canPlacePart(state, type, gx, gy, preferredLayer, ignoreId) {
+    var def = PART_DEFS[type];
+    if (!def) return { ok: false, reason: 'Unknown part' };
+    gx = Math.round(gx);
+    gy = Math.round(gy);
+    var r = def.r;
+    if (gx < 1 || gx > COLS - 2 || gy < 1 || gy > ROWS - 2) return { ok: false, reason: 'Out of bounds' };
+    if (gx - r < -0.1 || gx + r > COLS - 0.9 || gy - r < -0.1 || gy + r > ROWS - 0.9) {
+      return { ok: false, reason: 'Too close to edge' };
+    }
+    if (inNoPegZone(state.level, gx, gy)) return { ok: false, reason: 'Open bay — use a belt or rod' };
+
+    var obs = state.level.obstacles || [];
+    for (var i = 0; i < obs.length; i++) {
+      if (rectContainsCircle(obs[i], gx, gy, r)) return { ok: false, reason: 'Blocked by steel frame' };
     }
 
-    function updateParticles() {
-      for (let i = particles.length - 1; i >= 0; i--) {
-        let p = particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= 0.05;
-        if (p.life <= 0) particles.splice(i, 1);
-      }
+    // Check same-peg occupancy to decide layer ('back' or 'front')
+    var samePeg = [];
+    for (i = 0; i < state.parts.length; i++) {
+      var p = state.parts[i];
+      if (p.id === ignoreId) continue;
+      if (p.gx === gx && p.gy === gy) samePeg.push(p);
     }
 
-    // --- RENDER LOOP ---
-    function render() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    var chosenLayer = preferredLayer;
+    if (def.layer === 'both') {
+      if (samePeg.length > 0) return { ok: false, reason: 'Peg occupied' };
+      chosenLayer = 'both';
+    } else {
+      var backBusy = samePeg.some(function (p) { return p.layer === 'back' || p.layer === 'both'; });
+      var frontBusy = samePeg.some(function (p) { return p.layer === 'front' || p.layer === 'both'; });
+      if (preferredLayer === 'front' && !frontBusy) chosenLayer = 'front';
+      else if (preferredLayer === 'back' && !backBusy) chosenLayer = 'back';
+      else if (!backBusy) chosenLayer = 'back';
+      else if (!frontBusy) chosenLayer = 'front';
+      else return { ok: false, reason: 'Axle full (max 2 stacked)' };
+    }
 
-      // 1. Draw Erector Pegboard Grid (Perforated Sheet Metal Background)
-      ctx.fillStyle = '#22160e';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Check overlap with parts at OTHER pegs on overlapping layer
+    for (i = 0; i < state.parts.length; i++) {
+      var o = state.parts[i];
+      if (o.id === ignoreId) continue;
+      if (o.gx === gx && o.gy === gy) continue;
+      if (!layersOverlap(chosenLayer, o.layer)) continue;
+      var or = PART_DEFS[o.type].r;
+      var d = Math.hypot(o.gx - gx, o.gy - gy);
+      // Meshing gears touch at d === r + or; disallow overlap d < r + or - 0.15
+      if (d < r + or - 0.15) return { ok: false, reason: 'Overlaps nearby wheel' };
+    }
 
-      ctx.fillStyle = '#120b06';
-      ctx.strokeStyle = '#382417';
-      ctx.lineWidth = 1;
+    // Check if stacking on same peg adds cool info
+    var stacked = samePeg.length > 0;
+    return { ok: true, gx: gx, gy: gy, layer: chosenLayer, stacked: stacked };
+  }
 
-      for (let x = GRID_SIZE; x < canvas.width; x += GRID_SIZE) {
-        for (let y = GRID_SIZE; y < canvas.height; y += GRID_SIZE) {
-          ctx.beginPath();
-          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-        }
+  function findSnapSuggestion(state, type, rawGx, rawGy, ignoreId) {
+    var def = PART_DEFS[type];
+    var r = def.r;
+    var best = null;
+    var bestScore = 1e9;
+
+    // 1. Check direct peg & immediate 1-cell neighborhood + meshing positions around existing gears
+    var cands = [];
+    var rgx = Math.round(rawGx), rgy = Math.round(rawGy);
+    cands.push({ gx: rgx, gy: rgy, layer: null });
+
+    // Check if near an existing part's peg for stacking
+    for (var i = 0; i < state.parts.length; i++) {
+      var p = state.parts[i];
+      if (p.id === ignoreId) continue;
+      var dCursor = Math.hypot(rawGx - p.gx, rawGy - p.gy);
+      if (dCursor < 0.85 && !p.fixed && def.layer !== 'both') {
+        cands.push({ gx: p.gx, gy: p.gy, layer: 'front' });
       }
-
-      // 2. Draw Chassis Obstacles
-      obstacles.forEach(obs => {
-        ctx.save();
-        // Dark steel plate texture
-        ctx.fillStyle = '#1c2026';
-        ctx.strokeStyle = '#4b525d';
-        ctx.lineWidth = 4;
-        ctx.fillRect(obs.x, obs.y, obs.w, obs.h);
-        ctx.strokeRect(obs.x, obs.y, obs.w, obs.h);
-
-        // Cross rivets on obstacle plate
-        ctx.fillStyle = '#7a8494';
-        [
-          [obs.x + 10, obs.y + 10], [obs.x + obs.w - 10, obs.y + 10],
-          [obs.x + 10, obs.y + obs.h - 10], [obs.x + obs.w - 10, obs.y + obs.h - 10]
-        ].forEach(([rx, ry]) => {
-          ctx.beginPath();
-          ctx.arc(rx, ry, 4, 0, Math.PI * 2);
-          ctx.fill();
-        });
-
-        ctx.fillStyle = '#ef4444';
-        ctx.font = '10px Share Tech Mono';
-        ctx.fillText('STATIONARY CHASSIS', obs.x + 10, obs.y + obs.h / 2);
-        ctx.restore();
-      });
-
-      // 3. Draw Rubber Belts
-      belts.forEach(belt => {
-        ctx.save();
-        ctx.strokeStyle = '#1a1815';
-        ctx.lineWidth = 7;
-        ctx.beginPath();
-        ctx.moveTo(belt.p1.x, belt.p1.y);
-        ctx.lineTo(belt.p2.x, belt.p2.y);
-        ctx.stroke();
-
-        ctx.strokeStyle = '#85532b'; // Textured inner belt strip
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(belt.p1.x, belt.p1.y);
-        ctx.lineTo(belt.p2.x, belt.p2.y);
-        ctx.stroke();
-        ctx.restore();
-      });
-
-      // Active Belt Drag Line
-      if (beltSourcePulley) {
-        ctx.save();
-        ctx.strokeStyle = '#f59e0b';
-        ctx.setLineDash([6, 4]);
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(beltSourcePulley.x, beltSourcePulley.y);
-        ctx.lineTo(mousePos.x, mousePos.y);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // 4. Draw Components
-      components.forEach(comp => {
-        ctx.save();
-        ctx.translate(comp.x, comp.y);
-
-        // Highlight Selected Component
-        if (selectedComponent === comp) {
-          ctx.strokeStyle = '#38bdf8';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.arc(0, 0, comp.radius + 8, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        if (comp.type.startsWith('gear')) {
-          // --- GEAR DRAWING ---
-          ctx.rotate(comp.rotation);
-
-          // Gear Teeth
-          const teeth = comp.teeth;
-          const outerR = comp.radius;
-          const innerR = comp.radius - 8;
-          
-          ctx.fillStyle = comp.type === 'gear-small' ? '#d97706' : (comp.type === 'gear-medium' ? '#94a3b8' : '#78350f');
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 1.5;
-
-          ctx.beginPath();
-          for (let i = 0; i < teeth; i++) {
-            const angle = (i / teeth) * Math.PI * 2;
-            const nextAngle = ((i + 0.5) / teeth) * Math.PI * 2;
-            const endAngle = ((i + 1) / teeth) * Math.PI * 2;
-
-            const x1 = Math.cos(angle) * innerR;
-            const y1 = Math.sin(angle) * innerR;
-            const x2 = Math.cos(angle) * outerR;
-            const y2 = Math.sin(angle) * outerR;
-            const x3 = Math.cos(nextAngle) * outerR;
-            const y3 = Math.sin(nextAngle) * outerR;
-            const x4 = Math.cos(endAngle) * innerR;
-            const y4 = Math.sin(endAngle) * innerR;
-
-            if (i === 0) ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-            ctx.lineTo(x3, y3);
-            ctx.lineTo(x4, y4);
+      // Magnetic gear-meshing snapping!
+      if (isGearType(type) && isGearType(p.type)) {
+        var targetD = r + PART_DEFS[p.type].r;
+        if (Math.abs(dCursor - targetD) < 1.35) {
+          // Sample valid integer grid offsets near targetD
+          for (var dx = -targetD - 1; dx <= targetD + 1; dx++) {
+            for (var dy = -targetD - 1; dy <= targetD + 1; dy++) {
+              if (Math.abs(Math.hypot(dx, dy) - targetD) < 0.08) {
+                cands.push({ gx: p.gx + dx, gy: p.gy + dy, layer: p.layer === 'both' ? null : p.layer });
+              }
+            }
           }
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // Inner Gear Plate & Spokes
-          ctx.fillStyle = '#475569';
-          ctx.beginPath();
-          ctx.arc(0, 0, innerR - 2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Cutout Holes in Gear Plate (Meccano style)
-          ctx.fillStyle = '#22160e';
-          for (let s = 0; s < 4; s++) {
-            const sa = (s / 4) * Math.PI * 2;
-            const hx = Math.cos(sa) * (innerR * 0.5);
-            const hy = Math.sin(sa) * (innerR * 0.5);
-            ctx.beginPath();
-            ctx.arc(hx, hy, innerR * 0.2, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-          // Center Brass Hub
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath();
-          ctx.arc(0, 0, 8, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-        } else if (comp.type === 'pulley') {
-          // --- PULLEY DRAWING ---
-          ctx.rotate(comp.rotation);
-          ctx.fillStyle = '#334155';
-          ctx.strokeStyle = '#cbd5e1';
-          ctx.lineWidth = 2;
-
-          ctx.beginPath();
-          ctx.arc(0, 0, comp.radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Inner Groove Ring
-          ctx.strokeStyle = '#0f172a';
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, comp.radius - 4, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // Rotation Marker Dot
-          ctx.fillStyle = '#f59e0b';
-          ctx.beginPath();
-          ctx.arc(comp.radius - 8, 0, 4, 0, Math.PI * 2);
-          ctx.fill();
-
-        } else if (comp.type === 'beam') {
-          // --- PERFORATED STEEL BEAM ---
-          ctx.rotate(comp.beamAngle);
-          const len = comp.beamLength;
-          const h = 24;
-
-          ctx.fillStyle = '#64748b';
-          ctx.strokeStyle = '#1e293b';
-          ctx.lineWidth = 2;
-
-          // Round-ended beam shape
-          ctx.beginPath();
-          ctx.roundRect(-len / 2, -h / 2, len, h, 12);
-          ctx.fill();
-          ctx.stroke();
-
-          // Perforated Bolt Holes
-          ctx.fillStyle = '#22160e';
-          const holeSpacing = 25;
-          const numHoles = Math.floor((len - 20) / holeSpacing);
-          const startX = -((numHoles - 1) * holeSpacing) / 2;
-
-          for (let i = 0; i < numHoles; i++) {
-            ctx.beginPath();
-            ctx.arc(startX + i * holeSpacing, 0, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-          }
-
-        } else if (comp.type === 'motor') {
-          // --- MASTER STEAM/ELECTRIC MOTOR ---
-          ctx.fillStyle = '#1e293b';
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 3;
-
-          ctx.beginPath();
-          ctx.roundRect(-45, -45, 90, 90, 12);
-          ctx.fill();
-          ctx.stroke();
-
-          // Motor Coils / Design
-          ctx.fillStyle = '#b45309';
-          ctx.fillRect(-30, -30, 60, 60);
-
-          ctx.rotate(comp.rotation);
-          ctx.fillStyle = '#fef08a';
-          ctx.beginPath();
-          ctx.arc(0, 0, comp.radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#78350f';
-          ctx.stroke();
-
-          // Drive Pin Shaft
-          ctx.fillStyle = '#1e293b';
-          ctx.fillRect(-4, -comp.radius, 8, comp.radius * 2);
-
-        } else if (comp.type === 'target-bell') {
-          // --- BRASS CHIME BELL TARGET ---
-          ctx.rotate(comp.rotation);
-
-          // Outer Bell Dome
-          ctx.fillStyle = Math.abs(comp.angularVelocity) > 0.005 ? '#facc15' : '#ca8a04';
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 3;
-
-          ctx.beginPath();
-          ctx.arc(0, 0, comp.radius, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // Inner Striker Clapper
-          ctx.fillStyle = '#451a03';
-          ctx.beginPath();
-          ctx.arc(comp.radius * 0.5, 0, 6, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#78350f';
-          ctx.font = 'bold 10px Share Tech Mono';
-          ctx.textAlign = 'center';
-          ctx.fillText('TARGET', 0, 4);
         }
-
-        ctx.restore();
-      });
-
-      // 5. Draw Particles (Sparks)
-      particles.forEach(p => {
-        ctx.save();
-        ctx.globalAlpha = p.life;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      });
-
-      // Update Engine & Physics
-      updateKinematics();
-      updateParticles();
-
-      requestAnimationFrame(render);
+      }
     }
 
-    // --- INTERACTION & CONTROLS ---
-    let mousePos = { x: 0, y: 0 };
+    for (i = 0; i < cands.length; i++) {
+      var c = cands[i];
+      var res = canPlacePart(state, type, c.gx, c.gy, c.layer, ignoreId);
+      if (res.ok) {
+        var dist = Math.hypot(c.gx - rawGx, c.gy - rawGy);
+        var bias = res.stacked ? -0.15 : 0;
+        if (dist + bias < bestScore && dist < 1.8) {
+          bestScore = dist + bias;
+          best = res;
+        }
+      }
+    }
+    if (best) return best;
+    return canPlacePart(state, type, rgx, rgy, null, ignoreId);
+  }
 
-    function getCanvasPoint(e) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top
-      };
+  function canConnectLink(state, kind, aId, bId) {
+    if (!aId || !bId || aId === bId) return { ok: false, reason: 'Pick two different parts' };
+    var a = state.partMap[aId], b = state.partMap[bId];
+    if (!a || !b) return { ok: false, reason: 'Missing part' };
+    if (a.gx === b.gx && a.gy === b.gy) return { ok: false, reason: 'Already on same axle!' };
+
+    if (kind === 'belt') {
+      if (!canAcceptBelt(a) || !canAcceptBelt(b)) return { ok: false, reason: 'Part has no belt groove' };
+    } else if (kind === 'rod') {
+      if (!canAcceptRod(a) || !canAcceptRod(b)) return { ok: false, reason: 'Cannot attach rod' };
+      if (a.type === 'bellows' && b.type === 'bellows') return { ok: false, reason: 'Needs a spinning wheel' };
+      var d = Math.hypot(a.gx - b.gx, a.gy - b.gy);
+      if (d > 8.5) return { ok: false, reason: 'Too far for a crank rod (max 8.5)' };
     }
 
-    // Tray Drag & Drop Creation
-    document.querySelectorAll('.tray-item').forEach(item => {
-      item.addEventListener('click', (e) => {
-        audio.init();
-        const type = item.getAttribute('data-type');
-        if (type === 'gear-small') {
-          components.push(new Component(null, 'gear-small', canvas.width / 2, canvas.height / 2, 30));
-        } else if (type === 'gear-medium') {
-          components.push(new Component(null, 'gear-medium', canvas.width / 2, canvas.height / 2, 50));
-        } else if (type === 'gear-large') {
-          components.push(new Component(null, 'gear-large', canvas.width / 2, canvas.height / 2, 70));
-        } else if (type === 'pulley') {
-          components.push(new Component(null, 'pulley', canvas.width / 2, canvas.height / 2, 35));
-        } else if (type === 'beam') {
-          components.push(new Component(null, 'beam', canvas.width / 2, canvas.height / 2, 20));
-        }
-        audio.playSnap();
+    // Check duplicate link
+    for (var i = 0; i < state.links.length; i++) {
+      var L = state.links[i];
+      if ((L.a === aId && L.b === bId) || (L.a === bId && L.b === aId)) {
+        return { ok: false, reason: 'Already connected' };
+      }
+    }
+
+    // Check obstacle intersection
+    var obs = state.level.obstacles || [];
+    for (i = 0; i < obs.length; i++) {
+      if (segIntersectsRect(a.gx, a.gy, b.gx, b.gy, obs[i])) {
+        return { ok: false, reason: 'Blocked by steel frame' };
+      }
+    }
+    return { ok: true };
+  }
+
+  function createState(level) {
+    var s = {
+      level: level,
+      parts: [],
+      partMap: {},
+      links: [],
+      nextId: 1,
+      time: 0,
+      winHold: 0,
+      won: false,
+      jammedCount: 0,
+      lastSolvedTime: 0,
+      okStreak: 0,          // seconds every target has been satisfied without a gap
+      changedAt: 0,         // sim time of the last edit to the machine
+      lastBreakTime: -1e9,  // sim time a fragile target was last spun the wrong way
+      cycleMode: '',        // '' | 'pulse' | 'reverse' (from the level's motors)
+      cycleLen: 0
+    };
+    (level.fixed || []).forEach(function (fp) {
+      if (fp.type !== 'motor') return;
+      if (fp.motorMode === 'reverse') { s.cycleMode = 'reverse'; s.cycleLen = REVERSE_CYCLE; }
+      else if (fp.motorMode === 'pulse' && s.cycleMode !== 'reverse') { s.cycleMode = 'pulse'; s.cycleLen = PULSE_CYCLE; }
+    });
+    (level.fixed || []).forEach(function (fp) {
+      addPart(s, fp.type, fp.gx, fp.gy, {
+        fixed: true,
+        id: fp.id,
+        dir: fp.dir || 1,
+        reqDir: fp.reqDir || 0,
+        reqSpeed: fp.reqSpeed || 0,
+        maxSpeed: fp.maxSpeed || 0,
+        reqTorque: fp.reqTorque || 0,
+        motorMode: fp.motorMode || 'steady', // 'steady' | 'reverse' | 'pulse'
+        motorSpeed: fp.motorSpeed || 1,
+        fragile: !!fp.fragile,
+        label: fp.label || ''
       });
     });
+    return s;
+  }
 
-    // Belt Tool Toggle
-    document.getElementById('tool-belt').addEventListener('click', () => {
-      isBeltToolActive = !isBeltToolActive;
-      beltSourcePulley = null;
-      document.getElementById('tool-belt').classList.toggle('border-amber-400', isBeltToolActive);
-      document.getElementById('tool-belt').classList.toggle('bg-amber-900/40', isBeltToolActive);
-    });
+  function addPart(state, type, gx, gy, opts) {
+    opts = opts || {};
+    var res = opts.fixed ? { ok: true, gx: gx, gy: gy, layer: PART_DEFS[type].layer === 'both' ? 'both' : (opts.layer || 'back') }
+                         : canPlacePart(state, type, gx, gy, opts.layer, null);
+    if (!res.ok) return null;
+    var p = {
+      id: opts.id || ('p' + (state.nextId++)),
+      type: type,
+      gx: res.gx,
+      gy: res.gy,
+      layer: res.layer,
+      fixed: !!opts.fixed,
+      dir: opts.dir || 1, // for ratchet allowedDir or motor base dir
+      reqDir: opts.reqDir || 0,
+      reqSpeed: opts.reqSpeed || 0,
+      maxSpeed: opts.maxSpeed || 0,
+      reqTorque: opts.reqTorque || 0,
+      motorMode: opts.motorMode || 'steady',
+      motorSpeed: opts.motorSpeed || 1,
+      fragile: !!opts.fragile,
+      label: opts.label || '',
+      // dynamic sim state
+      rot: 0,
+      omega: 0,
+      torque: 0,
+      powered: false,
+      jammed: false,
+      jamReason: '',
+      flyOmega: 0,
+      flyTorque: 0,
+      phaseOffset: 0,
+      progress: 0, // 0..1 for targets
+      strain: false,
+      broken: false,
+      pistonPhase: 0,
+      noteTimer: 0
+    };
+    state.parts.push(p);
+    state.partMap[p.id] = p;
+    if (!p.fixed) markChanged(state);
+    return p;
+  }
 
-    // Mouse & Touch Events
-    canvas.addEventListener('mousedown', (e) => {
-      audio.init();
-      const pt = getCanvasPoint(e);
-      mousePos = pt;
+  function removePart(state, id) {
+    var p = state.partMap[id];
+    if (!p || p.fixed) return false;
+    state.parts = state.parts.filter(function (x) { return x.id !== id; });
+    delete state.partMap[id];
+    state.links = state.links.filter(function (L) { return L.a !== id && L.b !== id; });
+    markChanged(state);
+    return true;
+  }
 
-      // Check click on existing component
-      let clickedComp = null;
-      for (let i = components.length - 1; i >= 0; i--) {
-        const c = components[i];
-        const dist = Math.hypot(pt.x - c.x, pt.y - c.y);
-        if (dist <= c.radius + 5) {
-          clickedComp = c;
-          break;
+  function addLink(state, kind, aId, bId, opts) {
+    opts = opts || {};
+    var chk = canConnectLink(state, kind, aId, bId);
+    if (!chk.ok) return null;
+    var L = {
+      id: 'L' + (state.nextId++),
+      kind: kind, // 'belt' | 'rod'
+      a: aId,
+      b: bId,
+      crossed: !!opts.crossed,
+      active: false,
+      blocked: false
+    };
+    state.links.push(L);
+    markChanged(state);
+    return L;
+  }
+
+  function removeLink(state, linkId) {
+    var before = state.links.length;
+    state.links = state.links.filter(function (L) { return L.id !== linkId; });
+    if (state.links.length !== before) markChanged(state);
+    return state.links.length !== before;
+  }
+
+  function toggleBeltCross(state, linkId) {
+    for (var i = 0; i < state.links.length; i++) {
+      if (state.links[i].id === linkId && state.links[i].kind === 'belt') {
+        state.links[i].crossed = !state.links[i].crossed;
+        markChanged(state);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function countUserParts(state) {
+    var n = 0;
+    for (var i = 0; i < state.parts.length; i++) if (!state.parts[i].fixed) n++;
+    return n + state.links.length;
+  }
+
+  function motorDriveAt(motor, t) {
+    var spd = BASE_OMEGA * (motor.motorSpeed || 1);
+    if (motor.motorMode === 'reverse') {
+      var cyc = t % REVERSE_CYCLE;
+      return { omega: (cyc < REVERSE_CYCLE / 2 ? 1 : -1) * motor.dir * spd, torque: 1.0, active: true };
+    }
+    if (motor.motorMode === 'pulse') {
+      var pc = t % PULSE_CYCLE;
+      if (pc < 1.55) return { omega: motor.dir * spd, torque: 1.0, active: true };
+      return { omega: 0, torque: 0, active: false };
+    }
+    return { omega: motor.dir * spd, torque: 1.0, active: true };
+  }
+
+  function buildAdjacency(state) {
+    var adj = {};
+    var parts = state.parts;
+    for (var i = 0; i < parts.length; i++) adj[parts[i].id] = [];
+
+    // 1. Coaxial stacking on same peg (1:1 same direction)
+    for (i = 0; i < parts.length; i++) {
+      for (var j = i + 1; j < parts.length; j++) {
+        var a = parts[i], b = parts[j];
+        if (a.gx === b.gx && a.gy === b.gy) {
+          adj[a.id].push({ to: b.id, kind: 'axle', ratio: 1, sign: 1 });
+          adj[b.id].push({ to: a.id, kind: 'axle', ratio: 1, sign: 1 });
+        }
+      }
+    }
+
+    // 2. Gear meshing (adjacent pegs on overlapping layers)
+    for (i = 0; i < parts.length; i++) {
+      for (j = i + 1; j < parts.length; j++) {
+        var ga = parts[i], gb = parts[j];
+        if (ga.gx === gb.gx && ga.gy === gb.gy) continue;
+        if (!isGearType(ga.type) || !isGearType(gb.type)) continue;
+        if (!layersOverlap(ga.layer, gb.layer)) continue;
+        var ra = PART_DEFS[ga.type].r, rb = PART_DEFS[gb.type].r;
+        var d = Math.hypot(ga.gx - gb.gx, ga.gy - gb.gy);
+        if (Math.abs(d - (ra + rb)) < 0.08) {
+          var theta = Math.atan2(gb.gy - ga.gy, gb.gx - ga.gx);
+          adj[ga.id].push({ to: gb.id, kind: 'gear', ratio: ra / rb, sign: -1, theta: theta });
+          adj[gb.id].push({ to: ga.id, kind: 'gear', ratio: rb / ra, sign: -1, theta: theta + Math.PI });
+        }
+      }
+    }
+
+    // 3. Belts & Crank Rods
+    var obs = state.level.obstacles || [];
+    for (i = 0; i < state.links.length; i++) {
+      var L = state.links[i];
+      var pa = state.partMap[L.a], pb = state.partMap[L.b];
+      if (!pa || !pb) continue;
+      L.blocked = false;
+      for (var k = 0; k < obs.length; k++) {
+        if (segIntersectsRect(pa.gx, pa.gy, pb.gx, pb.gy, obs[k])) { L.blocked = true; break; }
+      }
+      if (L.blocked) continue;
+      if (L.kind === 'belt') {
+        var bra = PART_DEFS[pa.type].beltRadius, brb = PART_DEFS[pb.type].beltRadius;
+        if (bra > 0 && brb > 0) {
+          var sgn = L.crossed ? -1 : 1;
+          adj[pa.id].push({ to: pb.id, kind: 'belt', ratio: bra / brb, sign: sgn, link: L });
+          adj[pb.id].push({ to: pa.id, kind: 'belt', ratio: brb / bra, sign: sgn, link: L });
+        }
+      } else if (L.kind === 'rod') {
+        if (pb.type === 'bellows') {
+          adj[pa.id].push({ to: pb.id, kind: 'rod-piston', ratio: 1, sign: 1, link: L });
+        } else if (pa.type === 'bellows') {
+          adj[pb.id].push({ to: pa.id, kind: 'rod-piston', ratio: 1, sign: 1, link: L });
+        } else {
+          adj[pa.id].push({ to: pb.id, kind: 'rod', ratio: 1, sign: 1, link: L });
+          adj[pb.id].push({ to: pa.id, kind: 'rod', ratio: 1, sign: 1, link: L });
+        }
+      }
+    }
+    return adj;
+  }
+
+  function solveKinematics(state, dt, frozen) {
+    if (!frozen) state.time += dt;
+    var adj = buildAdjacency(state);
+    var parts = state.parts;
+
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i];
+      p.omega = 0;
+      p.torque = 0;
+      p.powered = false;
+      p.jammed = false;
+      p.jamReason = '';
+      p.strain = false;
+    }
+    for (i = 0; i < state.links.length; i++) state.links[i].active = false;
+
+    // Pass 1: Propagate from Motors
+    var driven = {};
+    var queue = [];
+    var jammedNodes = new Set();
+
+    for (i = 0; i < parts.length; i++) {
+      if (parts[i].type === 'motor') {
+        var drv = motorDriveAt(parts[i], state.time);
+        if (drv.active && Math.abs(drv.omega) > 1e-4) {
+          driven[parts[i].id] = { omega: drv.omega, torque: drv.torque, src: 'motor' };
+          queue.push(parts[i].id);
+        }
+      }
+    }
+
+    function propagateFrom(seedQueue, recordMap, isFlywheelPass) {
+      while (seedQueue.length > 0) {
+        var curId = seedQueue.shift();
+        if (jammedNodes.has(curId)) continue;
+        var curPart = state.partMap[curId];
+        var curVal = recordMap[curId];
+        if (!curVal) continue;
+
+        // Ratchet gate: if curPart is a ratchet, only conduct if spinning in its allowed direction!
+        if (curPart.type === 'ratchet') {
+          var curDir = curVal.omega >= 0 ? 1 : -1;
+          if (curDir !== curPart.dir) {
+            continue; // Ratchet freewheels / blocks reverse flow
+          }
+        }
+
+        var edges = adj[curId] || [];
+        for (var e = 0; e < edges.length; e++) {
+          var edge = edges[e];
+          var nb = state.partMap[edge.to];
+          if (!nb) continue;
+
+          if (edge.kind === 'rod-piston') {
+            // Bellows only receives reciprocating pump speed
+            var prev = recordMap[nb.id];
+            var pumpMag = Math.abs(curVal.omega);
+            if (!prev || pumpMag > prev.omega) {
+              recordMap[nb.id] = { omega: pumpMag, torque: curVal.torque, piston: true };
+            }
+            if (edge.link) edge.link.active = true;
+            continue;
+          }
+
+          var nextOmega = curVal.omega * edge.ratio * edge.sign;
+          var nextTorque = curVal.torque / edge.ratio;
+
+          // If neighbor is a Ratchet and incoming motion is opposite its allowed dir, it slips harmlessly!
+          if (nb.type === 'ratchet') {
+            var inDir = nextOmega >= 0 ? 1 : -1;
+            if (inDir !== nb.dir) {
+              // Ratchet freewheels on input: don't jam, just don't spin downstream
+              if (!recordMap[nb.id]) {
+                recordMap[nb.id] = { omega: 0, torque: 0, freewheel: true };
+              }
+              continue;
+            }
+          }
+
+          if (nb.type === 'motor' && !isFlywheelPass) continue;
+
+          if (recordMap[nb.id]) {
+            var existing = recordMap[nb.id];
+            if (existing.freewheel) continue;
+            // Check conflict! Opposite direction or >8% speed mismatch
+            var diff = Math.abs(existing.omega - nextOmega);
+            if (diff > 0.08 * Math.max(1, Math.abs(existing.omega))) {
+              jammedNodes.add(curId);
+              jammedNodes.add(nb.id);
+              curPart.jamReason = 'Speed/direction conflict!';
+              nb.jamReason = 'Speed/direction conflict!';
+            }
+          } else {
+            recordMap[nb.id] = { omega: nextOmega, torque: nextTorque, src: curVal.src };
+            if (edge.kind === 'gear' && !nb.fixed) {
+              // Align teeth visually
+              var nA = PART_DEFS[curPart.type].teeth, nB = PART_DEFS[nb.type].teeth;
+              if (nA > 0 && nB > 0) {
+                var th = edge.theta;
+                nb.phaseOffset = -((curPart.rot + curPart.phaseOffset - th) * (nA / nB)) + th + Math.PI + Math.PI / nB - nb.rot;
+              }
+            }
+            if (edge.link) edge.link.active = true;
+            seedQueue.push(nb.id);
+          }
+        }
+      }
+    }
+
+    propagateFrom(queue, driven, false);
+
+    // If any node in a connected gear/axle component jammed, mark that component jammed
+    if (jammedNodes.size > 0) {
+      var jamQ = Array.from(jammedNodes);
+      while (jamQ.length > 0) {
+        var jId = jamQ.shift();
+        var jp = state.partMap[jId];
+        if (jp) jp.jammed = true;
+        var jedges = adj[jId] || [];
+        for (var je = 0; je < jedges.length; je++) {
+          var nid = jedges[je].to;
+          if (!jammedNodes.has(nid) && state.partMap[nid] && state.partMap[nid].type !== 'motor') {
+            jammedNodes.add(nid);
+            jamQ.push(nid);
+          }
+        }
+      }
+    }
+
+    // Pass 2: Flywheel inertia charge & coasting!
+    var flyQueue = [];
+    for (i = 0; i < parts.length; i++) {
+      var fp = parts[i];
+      if (fp.type === 'flywheel') {
+        if (fp.jammed) {
+          fp.flyOmega = 0; fp.flyTorque = 0;
+        } else {
+          var fd = driven[fp.id];
+          if (fd && Math.abs(fd.omega) > 0.01) {
+            if (!frozen) {
+              var rate = 1 - Math.exp(-dt * 2.4);
+              fp.flyOmega += (fd.omega - fp.flyOmega) * rate;
+              fp.flyTorque += (fd.torque - fp.flyTorque) * rate;
+            }
+          } else if (!frozen) {
+            // Smooth flywheel coasting decay
+            var decay = Math.exp(-dt * 0.05);
+            fp.flyOmega *= decay;
+            fp.flyTorque *= decay;
+            if (Math.abs(fp.flyOmega) < 0.03) { fp.flyOmega = 0; fp.flyTorque = 0; }
+          }
+          if (Math.abs(fp.flyOmega) > 0.05) {
+            // Flywheel drives downstream (or smooths dips)
+            if (!driven[fp.id] || Math.abs(fp.flyOmega) > Math.abs(driven[fp.id].omega)) {
+              driven[fp.id] = { omega: fp.flyOmega, torque: fp.flyTorque, src: 'flywheel' };
+              flyQueue.push(fp.id);
+            }
+          }
+        }
+      }
+    }
+    if (flyQueue.length > 0) propagateFrom(flyQueue, driven, true);
+
+    // Apply solved omega & torque, advance rotation, evaluate targets
+    var allTargetsOk = true;
+    var targetCount = 0;
+    state.jammedCount = jammedNodes.size;
+
+    for (i = 0; i < parts.length; i++) {
+      p = parts[i];
+      if (p.jammed) {
+        p.omega = 0; p.torque = 0; p.powered = false;
+      } else if (driven[p.id] && !driven[p.id].freewheel) {
+        p.omega = driven[p.id].omega;
+        p.torque = driven[p.id].torque;
+        p.powered = Math.abs(p.omega) > 0.02;
+      }
+
+      if (!frozen && p.powered) {
+        if (p.type === 'bellows') {
+          p.pistonPhase += p.omega * dt * 1.4;
+        } else {
+          p.rot += p.omega * dt;
         }
       }
 
-      if (isBeltToolActive) {
-        if (clickedComp && (clickedComp.type === 'pulley' || clickedComp.type.startsWith('gear') || clickedComp.type === 'motor')) {
-          if (!beltSourcePulley) {
-            beltSourcePulley = clickedComp;
-            audio.playClick();
-          } else if (beltSourcePulley !== clickedComp) {
-            // Create Belt Link
-            belts.push({ p1: beltSourcePulley, p2: clickedComp });
-            audio.playSnap();
-            beltSourcePulley = null;
-            isBeltToolActive = false;
-            document.getElementById('tool-belt').classList.remove('border-amber-400', 'bg-amber-900/40');
-          }
-        }
+      if (isTargetType(p.type)) {
+        targetCount++;
+        var ok = evaluateTarget(state, p, dt, frozen);
+        if (!ok) allTargetsOk = false;
+      }
+    }
+
+    if (frozen) return;
+    if (targetCount > 0 && allTargetsOk) {
+      state.winHold += dt;
+      state.okStreak += dt;
+    } else {
+      state.winHold = Math.max(0, state.winHold - dt * 2.5);
+      state.okStreak = 0;
+    }
+
+    // A machine must prove itself over the motor's whole cycle, not just its good half:
+    //  - pulsing motor: every target stays satisfied through a full on/off cycle
+    //  - reversing motor: a full cycle passes with no fragile target spun the wrong way
+    var ready;
+    if (state.cycleMode === 'pulse') {
+      ready = state.okStreak >= state.cycleLen + 0.2;
+    } else if (state.cycleMode === 'reverse') {
+      ready = state.winHold >= 0.95 &&
+        (state.time - Math.max(state.changedAt, state.lastBreakTime)) >= state.cycleLen;
+    } else {
+      ready = state.winHold >= 0.95;
+    }
+    if (ready && !state.won) {
+      state.won = true;
+      state.lastSolvedTime = state.time;
+    }
+  }
+
+  function markChanged(state) {
+    state.changedAt = state.time;
+  }
+
+  function evaluateTarget(state, p, dt, frozen) {
+    var relSpd = Math.abs(p.omega) / BASE_OMEGA;
+    var dir = p.omega > 0.02 ? 1 : (p.omega < -0.02 ? -1 : 0);
+
+    if (p.type === 'chime') {
+      var dirOk = !p.reqDir || dir === p.reqDir;
+      var spdOk = relSpd >= (p.reqSpeed || 0.25);
+      // Fragile chime resets if spun wrong way!
+      if (p.fragile && dir !== 0 && p.reqDir && dir !== p.reqDir) {
+        p.broken = true;
+        p.progress = 0;
+        if (!frozen) state.lastBreakTime = state.time;
+        return false;
+      }
+      p.broken = false;
+      var good = p.powered && dirOk && spdOk;
+      if (!frozen) p.progress = good ? Math.min(1, p.progress + dt * 1.8) : Math.max(0, p.progress - dt * 1.5);
+      return p.progress >= 0.85;
+    }
+
+    if (p.type === 'dynamo') {
+      var reqS = p.reqSpeed || 1.8;
+      var fastEnough = p.powered && relSpd >= reqS;
+      if (!frozen) {
+        var fill = fastEnough ? 1.5 : (p.powered ? -0.4 : -1.4);
+        p.progress = Math.max(0, Math.min(1, p.progress + fill * dt));
+      }
+      return fastEnough && p.progress >= 0.8;
+    }
+
+    if (p.type === 'winch') {
+      var reqT = p.reqTorque || 1.4;
+      var strongEnough = p.powered && p.torque >= reqT - 0.02;
+      p.strain = p.powered && !strongEnough;
+      if (!frozen) {
+        if (strongEnough) p.progress = Math.min(1, p.progress + dt * 0.95 * Math.min(2, relSpd + 0.5));
+        else p.progress = Math.max(0, p.progress - dt * (p.strain ? 0.4 : 0.7));
+      }
+      return strongEnough && p.progress >= 0.85;
+    }
+
+    if (p.type === 'bellows') {
+      var pumping = p.powered && relSpd >= (p.reqSpeed || 0.4);
+      if (!frozen) p.progress = pumping ? Math.min(1, p.progress + dt * 1.1) : Math.max(0, p.progress - dt * 0.7);
+      return pumping && p.progress >= 0.85;
+    }
+
+    if (p.type === 'musicbox') {
+      var minS = p.reqSpeed || 0.7;
+      var maxS = p.maxSpeed || 2.5;
+      var dirGood = !p.reqDir || dir === p.reqDir;
+      var inBand = p.powered && dirGood && relSpd >= minS && relSpd <= maxS;
+      if (!frozen) {
+        p.progress = inBand ? Math.min(1, p.progress + dt * 1.2) : Math.max(0, p.progress - dt * 1.2);
+        if (inBand) p.noteTimer += dt * relSpd;
+      }
+      return inBand && p.progress >= 0.8;
+    }
+    return false;
+  }
+
+  return {
+    COLS: COLS, ROWS: ROWS, CELL: CELL, BASE_OMEGA: BASE_OMEGA,
+    PART_DEFS: PART_DEFS,
+    isGearType: isGearType, isTargetType: isTargetType,
+    canAcceptBelt: canAcceptBelt, canAcceptRod: canAcceptRod,
+    canPlacePart: canPlacePart, findSnapSuggestion: findSnapSuggestion,
+    canConnectLink: canConnectLink,
+    createState: createState, addPart: addPart, removePart: removePart,
+    addLink: addLink, removeLink: removeLink, toggleBeltCross: toggleBeltCross,
+    countUserParts: countUserParts, solveKinematics: solveKinematics, markChanged: markChanged,
+    segIntersectsRect: segIntersectsRect
+  };
+})();
+</script>
+<script id="levels-data">
+window.ClockworkLevels = (function () {
+  'use strict';
+
+  var CHAPTERS = [
+    { id: 1, title: 'Chapter I · Brass & Teeth', subtitle: 'Gears, direction & simple ratios' },
+    { id: 2, title: 'Chapter II · Belts & Stacked Axles', subtitle: 'Crossed twists, bays & compound power' },
+    { id: 3, title: 'Chapter III · Momentum & Pistons', subtitle: 'Ratchets, flywheels & crank rods' },
+    { id: 4, title: 'Chapter IV · Master Clockmaker', subtitle: 'Multi-machine symphonies' }
+  ];
+
+  // Every level includes a verified `hints` array (exact step-by-step blueprint placements for the 💡 Hint button & test suite!)
+  var LEVELS = [
+    // ================= CHAPTER 1 =================
+    {
+      id: 1, chapter: 1, name: 'First Mesh', par: 1,
+      goal: 'Drag a Medium Gear between the Motor and the Chime Bell.',
+      tray: { 'gear-m': 2, 'gear-s': 2 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 6, gy: 7 },
+        { id: 't1', type: 'chime', gx: 14, gy: 7 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-m', gx: 10, gy: 7, label: 'Drop Medium Gear here' }
+      ]
+    },
+    {
+      id: 2, chapter: 1, name: 'Reverse Spin', par: 2,
+      goal: 'This bell only rings Counter-Clockwise (↺). Use 2 gears to flip direction!',
+      tray: { 'gear-m': 2, 'gear-s': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 6, gy: 7, dir: 1 },
+        { id: 't1', type: 'chime', gx: 14, gy: 7, reqDir: -1 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-s', gx: 9, gy: 7, label: 'Small Gear #1' },
+        { kind: 'part', type: 'gear-s', gx: 11, gy: 7, label: 'Small Gear #2 flips spin!' }
+      ]
+    },
+    {
+      id: 3, chapter: 1, name: 'Over the Wall', par: 3,
+      goal: 'Steel chassis blocks the middle. Route gears over the top!',
+      tray: { 'gear-l': 3, 'gear-m': 3, 'gear-s': 2 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 6, gy: 8 },
+        { id: 't1', type: 'chime', gx: 16, gy: 8 }
+      ],
+      obstacles: [{ x: 9.2, y: 5.2, w: 3.6, h: 7.5 }], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-l', gx: 6, gy: 3 },
+        { kind: 'part', type: 'gear-m', gx: 11, gy: 3 },
+        { kind: 'part', type: 'gear-l', gx: 16, gy: 3 }
+      ]
+    },
+    {
+      id: 4, chapter: 1, name: 'Need for Speed', par: 1,
+      goal: 'Power the Arc Dynamo (⚡ 1.8× speed). The small dynamo spins faster than the motor — bridge the gap!',
+      tray: { 'gear-l': 2, 'gear-m': 2, 'gear-s': 2 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 6, gy: 7 },
+        { id: 't1', type: 'dynamo', gx: 15, gy: 7, reqSpeed: 1.8 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-l', gx: 11, gy: 7, label: 'Large Gear bridges to Dynamo' }
+      ]
+    },
+    {
+      id: 5, chapter: 1, name: 'Heavy Lifting', par: 1,
+      goal: 'Hoist the Cargo Winch (💪 1.4× strength). The big winch turns slower but pulls harder — bridge the gap!',
+      tray: { 'gear-s': 3, 'gear-m': 3, 'gear-l': 2 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 6, gy: 7 },
+        { id: 't1', type: 'winch', gx: 17, gy: 7, reqTorque: 1.45 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-l', gx: 11, gy: 7, label: 'Large Gear bridges to the Winch' }
+      ]
+    },
+
+    // ================= CHAPTER 2 =================
+    {
+      id: 6, chapter: 2, name: 'Span the Chasm', par: 3,
+      goal: 'No pegs in the open bay! Place a Pulley at top and string Belts across.',
+      tray: { 'pulley-l': 2, 'pulley-s': 2, 'belt': 4 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 5, gy: 8 },
+        { id: 't1', type: 'chime', gx: 19, gy: 8 }
+      ],
+      obstacles: [{ x: 10.5, y: 5.5, w: 3, h: 7.5 }],
+      noPegs: [{ x: 8, y: 5, w: 8, h: 8 }],
+      hints: [
+        { kind: 'part', type: 'pulley-l', gx: 12, gy: 3 },
+        { kind: 'link', linkKind: 'belt', a: 'm1', b: 'hint0' },
+        { kind: 'link', linkKind: 'belt', a: 'hint0', b: 't1' }
+      ]
+    },
+    {
+      id: 7, chapter: 2, name: 'Figure-Eight Twist', par: 1,
+      goal: 'String a belt across the bay, then CLICK the belt to Cross-Twist (🔁) it!',
+      tray: { 'pulley-s': 2, 'belt': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 5, gy: 7, dir: 1 },
+        { id: 't1', type: 'chime', gx: 19, gy: 7, reqDir: -1 }
+      ],
+      obstacles: [],
+      noPegs: [{ x: 8, y: 1, w: 8, h: 12 }],
+      hints: [
+        { kind: 'link', linkKind: 'belt', a: 'm1', b: 't1', crossed: true, label: 'Connect belt & click to Twist!' }
+      ]
+    },
+    {
+      id: 8, chapter: 2, name: 'Stacked Axle', par: 2,
+      goal: 'Dynamo needs ⚡ 2.8×! Mesh a Small Gear, then drop a Large Gear ON TOP of it.',
+      tray: { 'gear-s': 2, 'gear-l': 2, 'gear-m': 2 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 5, gy: 7 },
+        { id: 't1', type: 'dynamo', gx: 12, gy: 7, reqSpeed: 2.8 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-s', gx: 8, gy: 7, layer: 'back', label: '1) Small Gear (2× speed)' },
+        { kind: 'part', type: 'gear-l', gx: 8, gy: 7, layer: 'front', label: '2) Stack Large Gear on top!' }
+      ]
+    },
+    {
+      id: 9, chapter: 2, name: 'Thread the Needle', par: 4,
+      goal: 'Route a fast belt train around staggered barriers to ignite the Dynamo (⚡ 2.4×).',
+      tray: { 'pulley-s': 3, 'pulley-l': 3, 'gear-l': 2, 'belt': 5 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 4, gy: 10 },
+        { id: 't1', type: 'dynamo', gx: 19, gy: 4, reqSpeed: 2.4 }
+      ],
+      obstacles: [
+        { x: 8.5, y: 7.2, w: 1.6, h: 5.8 },
+        { x: 14.5, y: 1.0, w: 1.6, h: 5.5 }
+      ],
+      noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-l', gx: 4, gy: 5 },
+        { kind: 'part', type: 'pulley-s', gx: 19, gy: 8, layer: 'back' },
+        { kind: 'part', type: 'gear-l', gx: 19, gy: 8, layer: 'front' },
+        { kind: 'link', linkKind: 'belt', a: 'hint0', b: 'hint1' }
+      ]
+    },
+    {
+      id: 10, chapter: 2, name: 'Split Transmission', par: 5,
+      goal: 'Power BOTH a Fast Dynamo (⚡ 2.8×) and a Heavy Winch (💪 2.0×) from one motor!',
+      tray: { 'gear-s': 4, 'gear-m': 3, 'gear-l': 4, 'pulley-s': 2, 'pulley-l': 2, 'belt': 4 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 10, gy: 6 },
+        { id: 't1', type: 'dynamo', gx: 6, gy: 3, reqSpeed: 2.8 },
+        { id: 't2', type: 'winch', gx: 20, gy: 10, reqTorque: 2.0 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-s', gx: 10, gy: 3, layer: 'back' },
+        { kind: 'part', type: 'gear-l', gx: 10, gy: 3, layer: 'front' },
+        { kind: 'part', type: 'gear-l', gx: 15, gy: 6, layer: 'back' },
+        { kind: 'part', type: 'pulley-s', gx: 15, gy: 6, layer: 'front' },
+        { kind: 'link', linkKind: 'belt', a: 'hint3', b: 't2' }
+      ]
+    },
+
+    // ================= CHAPTER 3 =================
+    {
+      id: 11, chapter: 3, name: 'One-Way Street', par: 2,
+      goal: 'Motor reverses every 2s! Protect the Fragile CW Chime with a Ratchet.',
+      tray: { 'ratchet': 2, 'gear-m': 2, 'gear-s': 2 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 5, gy: 7, motorMode: 'reverse', dir: 1 },
+        { id: 't1', type: 'chime', gx: 17, gy: 7, reqDir: 1, fragile: true }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'ratchet', gx: 9, gy: 7, dir: 1, label: 'Ratchet (CW ↻) blocks reverse!' },
+        { kind: 'part', type: 'gear-m', gx: 13, gy: 7 }
+      ]
+    },
+    {
+      id: 12, chapter: 3, name: 'Momentum Wheel', par: 2,
+      goal: 'Steam Motor pulses ON/OFF! Add a Bronze Flywheel to keep the Dynamo lit.',
+      tray: { 'flywheel': 2, 'ratchet': 2, 'gear-l': 2, 'gear-s': 2, 'pulley-l': 2, 'belt': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 5, gy: 7, motorMode: 'pulse' },
+        { id: 't1', type: 'dynamo', gx: 18, gy: 7, reqSpeed: 1.8 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'flywheel', gx: 9, gy: 7, layer: 'back' },
+        { kind: 'part', type: 'gear-l', gx: 14, gy: 7 }
+      ]
+    },
+    {
+      id: 13, chapter: 3, name: 'Stoke the Forge', par: 2,
+      goal: 'Connect a Crank Rod from a spinning wheel to pump the Forge Bellows!',
+      tray: { 'gear-m': 2, 'gear-s': 2, 'rod': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 6, gy: 7 },
+        { id: 't1', type: 'bellows', gx: 16, gy: 7 }
+      ],
+      obstacles: [], noPegs: [{ x: 11, y: 1, w: 3, h: 12 }],
+      hints: [
+        { kind: 'part', type: 'gear-m', gx: 10, gy: 7 },
+        { kind: 'link', linkKind: 'rod', a: 'hint0', b: 't1' }
+      ]
+    },
+    {
+      id: 14, chapter: 3, name: 'Twin Piston Bridge', par: 4,
+      goal: 'Bridge across the open bay with a Crank Rod, then rod-drive both Chime & Bellows.',
+      tray: { 'gear-m': 3, 'gear-s': 3, 'rod': 4 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 5, gy: 7 },
+        { id: 't1', type: 'chime', gx: 18, gy: 3 },
+        { id: 't2', type: 'bellows', gx: 18, gy: 10 }
+      ],
+      obstacles: [], noPegs: [{ x: 8, y: 1, w: 3, h: 12 }],
+      hints: [
+        { kind: 'part', type: 'gear-m', gx: 13, gy: 7 },
+        { kind: 'link', linkKind: 'rod', a: 'm1', b: 'hint0' },
+        { kind: 'link', linkKind: 'rod', a: 'hint0', b: 't1' },
+        { kind: 'link', linkKind: 'rod', a: 'hint0', b: 't2' }
+      ]
+    },
+    {
+      id: 15, chapter: 3, name: 'Grand Regulator', par: 3,
+      goal: 'Pulsing Motor! Keep Chime, Dynamo (⚡ 1.8×), and Bellows all running smoothly.',
+      tray: { 'flywheel': 2, 'gear-s': 3, 'gear-m': 3, 'gear-l': 3, 'pulley-s': 2, 'pulley-l': 2, 'belt': 4, 'rod': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 5, gy: 7, motorMode: 'pulse' },
+        { id: 't1', type: 'chime', gx: 11, gy: 3 },
+        { id: 't2', type: 'dynamo', gx: 18, gy: 7, reqSpeed: 1.8 },
+        { id: 't3', type: 'bellows', gx: 18, gy: 11 }
+      ],
+      obstacles: [{ x: 11.2, y: 10.2, w: 2.2, h: 2.8 }], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'flywheel', gx: 9, gy: 7 },
+        { kind: 'part', type: 'gear-l', gx: 14, gy: 7 },
+        { kind: 'link', linkKind: 'rod', a: 't2', b: 't3' }
+      ]
+    },
+
+    // ================= CHAPTER 4 =================
+    {
+      id: 16, chapter: 4, name: 'Counter-Harmony', par: 2,
+      goal: 'Power two Music Boxes spinning OPPOSITE ways (one ↻ CW, one ↺ CCW)!',
+      tray: { 'gear-s': 4, 'gear-m': 4, 'gear-l': 2, 'pulley-s': 2, 'pulley-l': 2, 'belt': 4 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 12, gy: 7 },
+        { id: 't1', type: 'musicbox', gx: 5, gy: 7, reqDir: -1, reqSpeed: 0.7, maxSpeed: 2.5 },
+        { id: 't2', type: 'musicbox', gx: 20, gy: 7, reqDir: 1, reqSpeed: 0.7, maxSpeed: 2.5 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-m', gx: 16, gy: 7 },
+        { kind: 'link', linkKind: 'belt', a: 'm1', b: 't1', crossed: true }
+      ]
+    },
+    {
+      id: 17, chapter: 4, name: 'Hyper-Dynamo', par: 3,
+      goal: 'Reach ⚡ 4.5× Speed! One ratio is not enough — stacks and belts multiply.',
+      tray: { 'gear-s': 4, 'gear-m': 3, 'gear-l': 4, 'pulley-s': 2, 'pulley-l': 2, 'belt': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 4, gy: 7 },
+        { id: 't1', type: 'dynamo', gx: 16, gy: 7, reqSpeed: 4.5 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-s', gx: 7, gy: 7, layer: 'back' },
+        { kind: 'part', type: 'gear-l', gx: 7, gy: 7, layer: 'front' },
+        { kind: 'link', linkKind: 'belt', a: 'hint1', b: 't1' }
+      ]
+    },
+    {
+      id: 18, chapter: 4, name: 'Titan Hoist', par: 3,
+      goal: 'Winch needs 💪 3.8× Strength! Step down twice — stacks and belts multiply.',
+      tray: { 'gear-s': 4, 'gear-m': 3, 'gear-l': 4, 'pulley-s': 2, 'pulley-l': 2, 'belt': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 4, gy: 7 },
+        { id: 't1', type: 'winch', gx: 20, gy: 7, reqTorque: 3.8 }
+      ],
+      obstacles: [], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-l', gx: 9, gy: 7, layer: 'back' },
+        { kind: 'part', type: 'gear-s', gx: 9, gy: 7, layer: 'front' },
+        { kind: 'link', linkKind: 'belt', a: 'hint1', b: 't1' }
+      ]
+    },
+    {
+      id: 19, chapter: 4, name: 'Perpetual Foundry', par: 4,
+      goal: 'Pulsing Motor + Barrier! Drive both Heavy Winch (💪 2.0×) and Forge Bellows.',
+      tray: { 'flywheel': 2, 'gear-s': 3, 'gear-m': 3, 'gear-l': 4, 'pulley-s': 2, 'pulley-l': 2, 'belt': 4, 'rod': 3 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 4, gy: 7, motorMode: 'pulse' },
+        { id: 't1', type: 'winch', gx: 20, gy: 4, reqTorque: 2.0 },
+        { id: 't2', type: 'bellows', gx: 14, gy: 11 }
+      ],
+      obstacles: [{ x: 11, y: 6.0, w: 2.2, h: 2.6 }], noPegs: [],
+      hints: [
+        { kind: 'part', type: 'flywheel', gx: 8, gy: 7, layer: 'back' },
+        { kind: 'part', type: 'gear-s', gx: 4, gy: 7, layer: 'front' },
+        { kind: 'link', linkKind: 'belt', a: 'hint1', b: 't1' },
+        { kind: 'link', linkKind: 'rod', a: 'hint0', b: 't2' }
+      ]
+    },
+    {
+      id: 20, chapter: 4, name: 'The Grand Orrery', par: 7,
+      goal: 'Finale: Power Chime (↺), Dynamo (⚡ 3.0×), Winch (💪 1.8×), and Bellows all at once!',
+      tray: { 'gear-s': 5, 'gear-m': 5, 'gear-l': 5, 'pulley-s': 3, 'pulley-l': 3, 'flywheel': 2, 'ratchet': 2, 'belt': 6, 'rod': 4 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 12, gy: 7, dir: 1 },
+        { id: 't1', type: 'chime', gx: 4, gy: 3, reqDir: -1 },
+        { id: 't2', type: 'dynamo', gx: 19, gy: 7, reqSpeed: 3.0 },
+        { id: 't3', type: 'winch', gx: 4, gy: 11, reqTorque: 1.8 },
+        { id: 't4', type: 'bellows', gx: 19, gy: 11 }
+      ],
+      obstacles: [
+        { x: 7.5, y: 0.5, w: 1.5, h: 3.3 },
+        { x: 15, y: 10.2, w: 1.5, h: 2.8 }
+      ],
+      noPegs: [],
+      hints: [
+        { kind: 'part', type: 'gear-s', gx: 15, gy: 7, layer: 'back' },
+        { kind: 'part', type: 'gear-l', gx: 15, gy: 7, layer: 'front' },
+        { kind: 'part', type: 'pulley-l', gx: 9, gy: 11, layer: 'front' },
+        { kind: 'part', type: 'gear-m', gx: 9, gy: 11, layer: 'back' },
+        { kind: 'link', linkKind: 'belt', a: 'm1', b: 't1', crossed: true },
+        { kind: 'link', linkKind: 'belt', a: 'm1', b: 'hint2' },
+        { kind: 'link', linkKind: 'rod', a: 'hint0', b: 't4' }
+      ]
+    },
+
+    // ================= SANDBOX =================
+    {
+      id: 0, chapter: 0, name: 'Master Sandbox', par: 0, sandbox: true,
+      goal: 'Unlimited parts & all Workshop Toys unlocked. Build anything you can imagine!',
+      tray: { 'gear-s': 99, 'gear-m': 99, 'gear-l': 99, 'pulley-s': 99, 'pulley-l': 99, 'ratchet': 99, 'flywheel': 99, 'belt': 99, 'rod': 99 },
+      fixed: [
+        { id: 'm1', type: 'motor', gx: 4, gy: 7 },
+        { id: 't1', type: 'chime', gx: 20, gy: 3 },
+        { id: 't2', type: 'dynamo', gx: 20, gy: 7, reqSpeed: 2.5 },
+        { id: 't3', type: 'winch', gx: 12, gy: 11, reqTorque: 2.0 },
+        { id: 't4', type: 'bellows', gx: 20, gy: 11 },
+        { id: 't5', type: 'musicbox', gx: 12, gy: 3, reqSpeed: 0.7, maxSpeed: 3.0 }
+      ],
+      obstacles: [], noPegs: [], hints: []
+    }
+  ];
+
+  return { CHAPTERS: CHAPTERS, LEVELS: LEVELS };
+})();
+</script>
+<script id="app-client">
+(function () {
+  'use strict';
+  var E = window.ClockworkEngine;
+  var LEVELS = window.ClockworkLevels.LEVELS;
+  var CHAPTERS = window.ClockworkLevels.CHAPTERS;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- Storage ----------
+  var SAVE_KEY = 'clockwork_kinetics_v2';
+  var save = { unlocked: 1, stars: {}, best: {}, sound: true, welcomed: false, dismissedTips: {} };
+  try {
+    var raw = localStorage.getItem(SAVE_KEY);
+    if (raw) save = Object.assign(save, JSON.parse(raw));
+  } catch (e) {}
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+  }
+
+  // ---------- Rich Procedural Web Audio Engine ----------
+  var AudioFX = {
+    ctx: null, muted: !save.sound, master: null,
+    motorGain: null, motorOsc: null, motorFilter: null,
+    lastTickTime: 0, tickStep: 0,
+
+    init: function () {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume().catch(function () {});
         return;
       }
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = this.muted ? 0 : 0.65;
 
-      if (clickedComp) {
-        selectedComponent = clickedComp;
-        if (!clickedComp.isFixed) {
-          draggingComponent = clickedComp;
-          dragOffset = { x: pt.x - clickedComp.x, y: pt.y - clickedComp.y };
+      // Master dynamics limiter
+      var comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -12;
+      comp.knee.value = 18;
+      comp.ratio.value = 5;
+      this.master.connect(comp);
+      comp.connect(this.ctx.destination);
+
+      // Continuous Steam Motor Hum with formant lowpass filter
+      this.motorOsc = this.ctx.createOscillator();
+      this.motorOsc.type = 'sawtooth';
+      this.motorOsc.frequency.value = 54;
+      this.motorFilter = this.ctx.createBiquadFilter();
+      this.motorFilter.type = 'lowpass';
+      this.motorFilter.frequency.value = 160;
+      this.motorGain = this.ctx.createGain();
+      this.motorGain.gain.value = 0;
+      this.motorOsc.connect(this.motorFilter);
+      this.motorFilter.connect(this.motorGain);
+      this.motorGain.connect(this.master);
+      this.motorOsc.start();
+    },
+
+    setMuted: function (m) {
+      this.muted = m; save.sound = !m; persist();
+      if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.65, this.ctx.currentTime, 0.04);
+    },
+
+    setMotorHum: function (level, speedRatio) {
+      if (!this.ctx || !this.motorGain) return;
+      var t = this.ctx.currentTime;
+      var tgtGain = Math.min(0.065, level * 0.045);
+      this.motorGain.gain.setTargetAtTime(tgtGain, t, 0.08);
+      var baseFreq = 54 * Math.max(0.4, speedRatio || 1);
+      this.motorOsc.frequency.setTargetAtTime(baseFreq, t, 0.1);
+      this.motorFilter.frequency.setTargetAtTime(Math.min(380, baseFreq * 3), t, 0.1);
+    },
+
+    // Clockwork escapement tick
+    clockTick: function (isTock) {
+      if (!this.ctx || this.muted) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'triangle';
+      var f = isTock ? 420 : 680;
+      o.frequency.setValueAtTime(f, t);
+      o.frequency.exponentialRampToValueAtTime(70, t + 0.024);
+      g.gain.setValueAtTime(0.04, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.026);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.03);
+    },
+
+    tone: function (f, dur, type, vol, slide) {
+      if (!this.ctx || this.muted) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + dur);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + dur + 0.02);
+    },
+
+    snap: function (meshed) {
+      this.init();
+      // Metallic tooth engagement click
+      this.tone(meshed ? 720 : 380, 0.04, 'triangle', 0.18, meshed ? 960 : 160);
+      // Low wooden mounting thud
+      setTimeout(function () { AudioFX.tone(160, 0.06, 'sine', 0.14, 60); }, 18);
+    },
+
+    stackChime: function () {
+      this.init();
+      this.tone(1046.5, 0.14, 'sine', 0.15); // C6
+      setTimeout(function () { AudioFX.tone(1318.5, 0.18, 'sine', 0.13); }, 45); // E6
+    },
+
+    click: function () { this.init(); this.tone(440, 0.035, 'triangle', 0.1, 150); },
+    remove: function () { this.init(); this.tone(260, 0.065, 'sine', 0.12, 90); },
+    jam: function () { this.init(); this.tone(120, 0.18, 'sawtooth', 0.14, 65); },
+
+    // Physical acoustic modeled chime tubular bell (4 modal harmonics)
+    bellChime: function (f0) {
+      if (!this.ctx || this.muted) return;
+      var t = this.ctx.currentTime;
+      var base = f0 || 523.25;
+      var partials = [1.0, 2.76, 5.4, 8.9];
+      var amps = [0.18, 0.09, 0.04, 0.02];
+      var decays = [1.1, 0.65, 0.35, 0.18];
+      for (var i = 0; i < partials.length; i++) {
+        var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(base * partials[i], t);
+        g.gain.setValueAtTime(amps[i], t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + decays[i]);
+        o.connect(g); g.connect(this.master);
+        o.start(t); o.stop(t + decays[i] + 0.04);
+      }
+    },
+
+    // Music box tine (FM synthesis)
+    musicBoxNote: function (idx) {
+      if (!this.ctx || this.muted) return;
+      var melody = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+      var f = melody[idx % melody.length];
+      var t = this.ctx.currentTime;
+      var carrier = this.ctx.createOscillator(), mod = this.ctx.createOscillator();
+      var modGain = this.ctx.createGain(), g = this.ctx.createGain();
+      carrier.type = 'sine'; carrier.frequency.setValueAtTime(f, t);
+      mod.type = 'sine'; mod.frequency.setValueAtTime(f * 2.5, t);
+      modGain.gain.setValueAtTime(f * 0.4, t);
+      modGain.gain.exponentialRampToValueAtTime(1, t + 0.35);
+      mod.connect(modGain); modGain.connect(carrier.frequency);
+      g.gain.setValueAtTime(0.13, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+      carrier.connect(g); g.connect(this.master);
+      mod.start(t); carrier.start(t);
+      mod.stop(t + 0.7); carrier.stop(t + 0.7);
+    },
+
+    // Ratchet fluttering clicks
+    ratchetClick: function () {
+      if (!this.ctx || this.muted) return;
+      var t = this.ctx.currentTime;
+      var o = this.ctx.createOscillator(), g = this.ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(750 + Math.random() * 250, t);
+      o.frequency.exponentialRampToValueAtTime(200, t + 0.016);
+      g.gain.setValueAtTime(0.07, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.018);
+      o.connect(g); g.connect(this.master);
+      o.start(t); o.stop(t + 0.022);
+    },
+
+    // Steam puff (filtered noise burst)
+    steamPuff: function () {
+      if (!this.ctx || this.muted) return;
+      var t = this.ctx.currentTime;
+      var bufLen = Math.floor(this.ctx.sampleRate * 0.1);
+      var buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+      var data = buf.getChannelData(0);
+      for (var i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.4));
+      var src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      var bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.setValueAtTime(950, t); bp.Q.setValueAtTime(1.6, t);
+      var g = this.ctx.createGain();
+      g.gain.setValueAtTime(0.1, t);
+      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.start(t);
+    },
+
+    // Electric zap / plasma arc for Dynamo
+    electricSpark: function () {
+      if (!this.ctx || this.muted) return;
+      this.tone(1400 + Math.random() * 800, 0.025, 'sawtooth', 0.08, 300);
+    },
+
+    // Grand victory fanfare
+    win: function () {
+      this.init();
+      var chords = [
+        [523.25, 659.25, 783.99],          // C major
+        [587.33, 739.99, 880.00],          // D major
+        [659.25, 830.61, 987.77],          // E major
+        [783.99, 987.77, 1046.5, 1318.5]   // C grand victory
+      ];
+      chords.forEach(function (notes, ci) {
+        setTimeout(function () {
+          notes.forEach(function (f) {
+            AudioFX.tone(f, 0.55, 'sine', 0.14);
+          });
+        }, ci * 140);
+      });
+    }
+  };
+
+  // ---------- App State ----------
+  var canvas = $('board');
+  var ctx = canvas.getContext('2d');
+  var W_LOG = E.COLS * E.CELL; // 960
+  var H_LOG = E.ROWS * E.CELL; // 560
+  var dpr = 1, scale = 1;
+
+  var currentLevelIdx = 0;
+  var G = null;
+  var frozen = false;
+  var simSpeed = 1; // 0.25, 0.5, 1, 2
+  var showHint = false;
+  var activeTool = null;
+  var selectedId = null;
+  var selectedKind = null;
+  var linkSourceId = null;
+  var dragInfo = null;
+  var hoverPos = null;
+  var particles = [];
+  var undoStack = [];
+  var redoStack = [];
+  var winShown = false;
+  var lastWinUsed = null; // fewest parts this level has been won with since it was loaded
+  var lastTime = 0;
+  var musicNoteStep = 0;
+  var tipDismissedForLevel = false;
+
+  function serializeGraph(st) {
+    return JSON.stringify({
+      parts: st.parts.filter(function (p) { return !p.fixed; }).map(function (p) {
+        return { id: p.id, type: p.type, gx: p.gx, gy: p.gy, layer: p.layer, dir: p.dir };
+      }),
+      links: st.links.map(function (L) {
+        return { id: L.id, kind: L.kind, a: L.a, b: L.b, crossed: L.crossed };
+      }),
+      nextId: st.nextId
+    });
+  }
+
+  function restoreGraph(snapshotStr) {
+    var snap = JSON.parse(snapshotStr);
+    var lvl = G.level;
+    G = E.createState(lvl);
+    snap.parts.forEach(function (p) {
+      E.addPart(G, p.type, p.gx, p.gy, { id: p.id, layer: p.layer, dir: p.dir });
+    });
+    snap.links.forEach(function (L) {
+      E.addLink(G, L.kind, L.a, L.b, { crossed: L.crossed });
+    });
+    G.nextId = Math.max(G.nextId, snap.nextId || 1);
+    winShown = false;
+    selectedId = null; selectedKind = null; linkSourceId = null;
+    hideCtxPill();
+    updateUI();
+  }
+
+  // Any edit re-opens the level for judging, so a leaner rebuild can earn more stars
+  function onGraphChanged() {
+    E.markChanged(G);
+    G.won = false; G.winHold = 0; G.okStreak = 0;
+    winShown = false;
+  }
+
+  function pushUndo(beforeStr) {
+    if (!beforeStr || beforeStr === serializeGraph(G)) return;
+    undoStack.push(beforeStr);
+    if (undoStack.length > 50) undoStack.shift();
+    redoStack = [];
+    onGraphChanged();
+    updateUndoBtns();
+  }
+
+  function undo() {
+    if (!undoStack.length) return;
+    redoStack.push(serializeGraph(G));
+    restoreGraph(undoStack.pop());
+    updateUndoBtns();
+    AudioFX.click();
+  }
+
+  function redo() {
+    if (!redoStack.length) return;
+    undoStack.push(serializeGraph(G));
+    restoreGraph(redoStack.pop());
+    updateUndoBtns();
+    AudioFX.click();
+  }
+
+  function updateUndoBtns() {
+    $('btnUndo').disabled = undoStack.length === 0;
+    $('btnRedo').disabled = redoStack.length === 0;
+  }
+
+  // ---------- Toast ----------
+  var toastTimer = null;
+  function showToast(msg, ms) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 2200);
+  }
+
+  // ---------- Interactive Contextual Tutorial Callouts ----------
+  var LEVEL_TIPS = {
+    1: '💡 Tip: Drag a Medium Gear onto the peg midway between the motor and bell to mesh!',
+    2: '💡 Tip: Every meshing gear flips rotation. One gear between rings ↻ — use two to ring ↺!',
+    4: '💡 Tip: Only the first and last wheel set the ratio: 24-tooth motor → 12-tooth dynamo = 2× speed (⚡). Gears between just pass it along.',
+    5: '💡 Tip: 24-tooth motor → 36-tooth winch = 1.5× strength (💪). Gears between just pass it along — find the one that bridges the gap!',
+    6: '💡 Tip: Select Rubber Belt and connect two pulleys across the open chasm!',
+    7: '💡 Tip: Click on a belt and choose "Cross-Twist 🔁" to reverse rotation!',
+    8: '💡 Tip: Drop a Large Gear directly onto the Small Gear center pin to STACK on the same axle!'
+  };
+
+  function updateTutorialTip() {
+    var tipBox = $('tutorialTip');
+    if (G.level.sandbox || tipDismissedForLevel || !LEVEL_TIPS[G.level.id]) {
+      tipBox.hidden = true;
+      return;
+    }
+    $('tutorialText').textContent = LEVEL_TIPS[G.level.id];
+    tipBox.hidden = false;
+  }
+
+  // ---------- Load Level ----------
+  function loadLevelById(id) {
+    var idx = LEVELS.findIndex(function (l) { return l.id === id; });
+    if (idx < 0) idx = 0;
+    currentLevelIdx = idx;
+    var lvl = LEVELS[idx];
+    G = E.createState(lvl);
+    undoStack = []; redoStack = [];
+    selectedId = null; selectedKind = null; linkSourceId = null;
+    activeTool = null; showHint = false; winShown = false; lastWinUsed = null; particles = [];
+    tipDismissedForLevel = false;
+    $('ovWin').hidden = true;
+    hideCtxPill();
+    updateUndoBtns();
+    updateUI();
+    buildDock();
+    updateTutorialTip();
+    $('sandboxBar').hidden = !lvl.sandbox;
+    showToast(lvl.sandbox ? 'Master Sandbox — experiment freely!' : ('Level ' + lvl.id + ': ' + lvl.name), 2200);
+  }
+
+  function remainingSupply(type) {
+    var lvl = G.level;
+    var cap = (lvl.tray && lvl.tray[type]) || 0;
+    if (cap >= 90) return 99;
+    var used = 0;
+    if (type === 'belt' || type === 'rod') {
+      for (var i = 0; i < G.links.length; i++) if (G.links[i].kind === type) used++;
+    } else {
+      for (i = 0; i < G.parts.length; i++) if (!G.parts[i].fixed && G.parts[i].type === type) used++;
+    }
+    return Math.max(0, cap - used);
+  }
+
+  function updateUI() {
+    var lvl = G.level;
+    $('uiLvlNum').textContent = lvl.sandbox ? 'SANDBOX' : ('LVL ' + lvl.id + '/20');
+    $('uiLvlName').textContent = lvl.name;
+    var st = save.stars[lvl.id] || 0;
+    $('uiLvlStars').textContent = lvl.sandbox ? '★' : ('★'.repeat(st) + '☆'.repeat(3 - st));
+    $('uiGoal').textContent = lvl.goal;
+    var used = E.countUserParts(G);
+    var parEl = $('uiPar');
+    if (lvl.sandbox) {
+      parEl.textContent = used + ' parts';
+      parEl.classList.remove('over');
+    } else {
+      parEl.textContent = used + ' / ' + lvl.par + ' par';
+      parEl.classList.toggle('over', used > lvl.par);
+    }
+    $('btnHint').hidden = lvl.sandbox || !lvl.hints || !lvl.hints.length;
+    $('btnHint').classList.toggle('on', showHint);
+    $('btnFreeze').textContent = frozen ? '▶ Frozen' : '⏸ Live';
+    $('btnFreeze').classList.toggle('frozen', frozen);
+    $('btnSpeed').textContent = simSpeed + '×';
+    updateDockCounts();
+  }
+
+  // ---------- Tray / Dock ----------
+  var TRAY_ORDER = [
+    { type: 'gear-s', label: 'Small Gear', sub: 'Fast ⚡' },
+    { type: 'gear-m', label: 'Med Gear', sub: 'Balanced' },
+    { type: 'gear-l', label: 'Large Gear', sub: 'Strong 💪' },
+    { type: 'pulley-s', label: 'Sm Pulley', sub: 'Belt ⚡' },
+    { type: 'pulley-l', label: 'Lg Pulley', sub: 'Belt 💪' },
+    { type: 'belt', label: 'Rubber Belt', sub: 'Connect 2' },
+    { type: 'ratchet', label: 'Ratchet', sub: 'One-way' },
+    { type: 'flywheel', label: 'Flywheel', sub: 'Momentum' },
+    { type: 'rod', label: 'Crank Rod', sub: 'Piston / Link' }
+  ];
+
+  function drawTrayIcon(cv, type) {
+    var c = cv.getContext('2d');
+    c.clearRect(0, 0, cv.width, cv.height);
+    c.save();
+    c.translate(cv.width / 2, cv.height / 2);
+    if (type === 'belt') {
+      c.strokeStyle = '#d47942'; c.lineWidth = 4; c.beginPath();
+      c.ellipse(0, 0, 13, 8.5, -0.35, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#ffe08a'; c.beginPath(); c.arc(-8, 3, 3.5, 0, 7); c.arc(8, -3, 3.5, 0, 7); c.fill();
+    } else if (type === 'rod') {
+      c.strokeStyle = '#9aa8ba'; c.lineWidth = 4.5; c.lineCap = 'round';
+      c.beginPath(); c.moveTo(-11, 7); c.lineTo(11, -7); c.stroke();
+      c.fillStyle = '#e4b653'; c.beginPath(); c.arc(-11, 7, 3.5, 0, 7); c.arc(11, -7, 3.5, 0, 7); c.fill();
+    } else {
+      var r = type === 'gear-s' || type === 'pulley-s' ? 10.5 : (type === 'gear-l' ? 16 : 13);
+      drawWheelArt(c, type, r, 0, false, 1, false, true);
+    }
+    c.restore();
+  }
+
+  function buildDock() {
+    var wrap = $('dockParts');
+    wrap.innerHTML = '';
+    TRAY_ORDER.forEach(function (item) {
+      var cap = (G.level.tray && G.level.tray[item.type]) || 0;
+      if (!cap) return;
+      var btn = document.createElement('button');
+      btn.className = 'part-card';
+      btn.dataset.type = item.type;
+      var cv = document.createElement('canvas');
+      cv.width = 44; cv.height = 44;
+      drawTrayIcon(cv, item.type);
+      var nm = document.createElement('span'); nm.className = 'pname'; nm.textContent = item.label;
+      var sb = document.createElement('span'); sb.className = 'psub'; sb.textContent = item.sub;
+      var ct = document.createElement('span'); ct.className = 'pcnt'; ct.id = 'cnt-' + item.type;
+      btn.appendChild(cv); btn.appendChild(nm); btn.appendChild(sb); btn.appendChild(ct);
+
+      btn.addEventListener('pointerdown', function (ev) {
+        if (remainingSupply(item.type) <= 0) { showToast('No ' + item.label + ' left — remove one or press Clear!'); return; }
+        AudioFX.init();
+        if (item.type === 'belt' || item.type === 'rod') {
+          activeTool = activeTool === item.type ? null : item.type;
+          linkSourceId = null;
+          updateDockCounts();
+          if (activeTool) showToast('Click or drag between two wheels to attach ' + item.label);
+          return;
         }
-        audio.playClick();
+        ev.preventDefault();
+        activeTool = item.type;
+        updateDockCounts();
+        var gp = clientToGrid(ev.clientX, ev.clientY);
+        dragInfo = {
+          mode: 'new',
+          type: item.type,
+          startX: ev.clientX,
+          startY: ev.clientY,
+          moved: false,
+          gx: gp.gx,
+          gy: gp.gy,
+          snap: E.findSnapSuggestion(G, item.type, gp.gx, gp.gy, null)
+        };
+        canvas.classList.add('dragging');
+      });
+      wrap.appendChild(btn);
+    });
+    updateDockCounts();
+  }
+
+  function updateDockCounts() {
+    TRAY_ORDER.forEach(function (item) {
+      var card = document.querySelector('.part-card[data-type="' + item.type + '"]');
+      if (!card) return;
+      var rem = remainingSupply(item.type);
+      var badge = $('cnt-' + item.type);
+      if (badge) badge.textContent = rem >= 90 ? '∞' : ('×' + rem);
+      card.classList.toggle('empty', rem <= 0);
+      card.classList.toggle('sel', activeTool === item.type);
+    });
+    canvas.classList.toggle('wiring', activeTool === 'belt' || activeTool === 'rod' || !!linkSourceId);
+  }
+
+  // ---------- Coordinates & Sizing ----------
+  function resize() {
+    var wrap = canvas.parentElement;
+    var aw = Math.max(300, wrap.clientWidth - 16);
+    var ah = Math.max(220, wrap.clientHeight - 16);
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    scale = Math.min(aw / W_LOG, ah / H_LOG);
+    var cssW = Math.floor(W_LOG * scale);
+    var cssH = Math.floor(H_LOG * scale);
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+    if (selectedId) positionCtxPill();
+  }
+
+  function clientToGrid(cx, cy) {
+    var rect = canvas.getBoundingClientRect();
+    var lx = (cx - rect.left) / rect.width * W_LOG;
+    var ly = (cy - rect.top) / rect.height * H_LOG;
+    return { gx: lx / E.CELL, gy: ly / E.CELL };
+  }
+
+  function gridToClient(gx, gy) {
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: rect.left + (gx * E.CELL / W_LOG) * rect.width,
+      y: rect.top + (gy * E.CELL / H_LOG) * rect.height
+    };
+  }
+
+  function hitPartAt(gx, gy) {
+    var cands = G.parts.filter(function (p) {
+      var r = E.PART_DEFS[p.type].r;
+      return Math.hypot(p.gx - gx, p.gy - gy) <= r + 0.35;
+    });
+    if (!cands.length) return null;
+    cands.sort(function (a, b) {
+      var wa = a.layer === 'front' ? 2 : (a.layer === 'both' ? 1 : 0);
+      var wb = b.layer === 'front' ? 2 : (b.layer === 'both' ? 1 : 0);
+      if (wa !== wb) return wb - wa;
+      return E.PART_DEFS[a.type].r - E.PART_DEFS[b.type].r;
+    });
+    return cands[0];
+  }
+
+  function hitLinkAt(gx, gy) {
+    for (var i = 0; i < G.links.length; i++) {
+      var L = G.links[i];
+      var a = G.partMap[L.a], b = G.partMap[L.b];
+      if (!a || !b) continue;
+      var d = distToSegment(gx, gy, a.gx, a.gy, b.gx, b.gy);
+      if (d < 0.6) return L;
+    }
+    return null;
+  }
+
+  function distToSegment(px, py, x1, y1, x2, y2) {
+    var l2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+    if (l2 === 0) return Math.hypot(px - x1, py - y1);
+    var t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
+    var projX = x1 + t * (x2 - x1), projY = y1 + t * (y2 - y1);
+    return Math.hypot(px - projX, py - projY);
+  }
+
+  // ---------- Context Action Pill ----------
+  var pill = $('ctxPill');
+  function showCtxPill(kind, id) {
+    selectedKind = kind;
+    selectedId = id;
+    pill.innerHTML = '';
+    if (kind === 'part') {
+      var p = G.partMap[id];
+      if (!p) return;
+      var def = E.PART_DEFS[p.type];
+      var lbl = document.createElement('span');
+      lbl.style.fontWeight = '800'; lbl.style.fontSize = '12px'; lbl.style.color = '#ffe08a';
+      lbl.style.padding = '0 6px';
+      lbl.textContent = def.name;
+      pill.appendChild(lbl);
+
+      if (canAcceptBelt(p)) {
+        var bBelt = document.createElement('button');
+        bBelt.textContent = '+ Belt';
+        bBelt.onclick = function () {
+          activeTool = 'belt'; linkSourceId = p.id; hideCtxPill(); updateDockCounts();
+          showToast('Now click another wheel to attach Belt');
+        };
+        pill.appendChild(bBelt);
+      }
+
+      if (canAcceptRod(p)) {
+        var bRod = document.createElement('button');
+        bRod.textContent = '+ Rod';
+        bRod.onclick = function () {
+          activeTool = 'rod'; linkSourceId = p.id; hideCtxPill(); updateDockCounts();
+          showToast('Now click another wheel or bellows to attach Crank Rod');
+        };
+        pill.appendChild(bRod);
+      }
+
+      if (p.type === 'ratchet' && !p.fixed) {
+        var bFlip = document.createElement('button');
+        bFlip.textContent = p.dir === 1 ? 'Flip to ↺' : 'Flip to ↻';
+        bFlip.onclick = function () {
+          var prevF = serializeGraph(G);
+          p.dir = p.dir === 1 ? -1 : 1;
+          pushUndo(prevF); AudioFX.snap(true); updateUI();
+          showCtxPill('part', p.id);
+        };
+        pill.appendChild(bFlip);
+      }
+
+      if (!p.fixed) {
+        var bDel = document.createElement('button');
+        bDel.className = 'del';
+        bDel.textContent = 'Remove';
+        bDel.onclick = function () {
+          var prev = serializeGraph(G);
+          if (E.removePart(G, p.id)) {
+            pushUndo(prev); AudioFX.remove(); hideCtxPill(); updateUI();
+          }
+        };
+        pill.appendChild(bDel);
+      }
+    } else if (kind === 'link') {
+      var L = G.links.find(function (l) { return l.id === id; });
+      if (!L) return;
+      if (L.kind === 'belt') {
+        var bTwist = document.createElement('button');
+        bTwist.textContent = L.crossed ? 'Normal ↻↻' : 'Cross-Twist 🔁';
+        bTwist.onclick = function () {
+          var prev = serializeGraph(G);
+          L.crossed = !L.crossed;
+          pushUndo(prev); AudioFX.snap(true); updateUI();
+        };
+        pill.appendChild(bTwist);
+      }
+      var bDelL = document.createElement('button');
+      bDelL.className = 'del';
+      bDelL.textContent = 'Remove Link';
+      bDelL.onclick = function () {
+        var prevL = serializeGraph(G);
+        if (E.removeLink(G, L.id)) {
+          pushUndo(prevL); AudioFX.remove(); hideCtxPill(); updateUI();
+        }
+      };
+      pill.appendChild(bDelL);
+    }
+    positionCtxPill();
+    pill.hidden = false;
+  }
+
+  function hideCtxPill() {
+    pill.hidden = true; selectedId = null; selectedKind = null;
+  }
+
+  function positionCtxPill() {
+    if (!selectedId) return;
+    var x = 0, y = 0;
+    if (selectedKind === 'part') {
+      var p = G.partMap[selectedId];
+      if (!p) return;
+      var cp = gridToClient(p.gx, p.gy);
+      x = cp.x; y = cp.y - (E.PART_DEFS[p.type].r * E.CELL * scale * 0.55) - 16;
+    } else {
+      var L = G.links.find(function (l) { return l.id === selectedId; });
+      if (!L) return;
+      var a = G.partMap[L.a], b = G.partMap[L.b];
+      if (!a || !b) return;
+      var cA = gridToClient(a.gx, a.gy), cB = gridToClient(b.gx, b.gy);
+      x = (cA.x + cB.x) / 2; y = (cA.y + cB.y) / 2 - 16;
+    }
+    pill.style.left = Math.max(90, Math.min(window.innerWidth - 90, x)) + 'px';
+    pill.style.top = Math.max(68, y) + 'px';
+  }
+
+  function canAcceptBelt(p) { return E.PART_DEFS[p.type].beltRadius > 0; }
+  function canAcceptRod(p) { return p.type === 'bellows' || E.PART_DEFS[p.type].teeth > 0 || E.PART_DEFS[p.type].beltRadius > 0; }
+
+  // ---------- Pointer Interactions ----------
+  canvas.addEventListener('pointerdown', function (ev) {
+    ev.preventDefault();
+    AudioFX.init();
+    var gp = clientToGrid(ev.clientX, ev.clientY);
+
+    // 1. If currently in wiring mode (Belt or Rod)
+    if (activeTool === 'belt' || activeTool === 'rod' || linkSourceId) {
+      var target = hitPartAt(gp.gx, gp.gy);
+      if (!target) {
+        linkSourceId = null; activeTool = null; updateDockCounts(); hideCtxPill();
+        return;
+      }
+      if (!linkSourceId) {
+        linkSourceId = target.id;
+        AudioFX.click();
+        updateDockCounts();
+        return;
+      }
+      if (linkSourceId === target.id) { linkSourceId = null; return; }
+      var chk = E.canConnectLink(G, activeTool, linkSourceId, target.id);
+      if (chk.ok) {
+        var prev = serializeGraph(G);
+        var link = E.addLink(G, activeTool, linkSourceId, target.id);
+        pushUndo(prev);
+        AudioFX.snap(true);
+        linkSourceId = null;
+        if (remainingSupply(activeTool) <= 0) activeTool = null;
+        updateUI();
+        if (link && link.kind === 'belt') showCtxPill('link', link.id);
       } else {
-        selectedComponent = null;
+        showToast(chk.reason);
+        AudioFX.jam();
+        linkSourceId = null;
       }
-    });
+      return;
+    }
 
-    canvas.addEventListener('mousemove', (e) => {
-      const pt = getCanvasPoint(e);
-      mousePos = pt;
-
-      if (draggingComponent) {
-        // Snap to Erector Grid
-        const rawX = pt.x - dragOffset.x;
-        const rawY = pt.y - dragOffset.y;
-        draggingComponent.x = Math.round(rawX / GRID_SIZE) * GRID_SIZE;
-        draggingComponent.y = Math.round(rawY / GRID_SIZE) * GRID_SIZE;
-      }
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (draggingComponent) {
-        audio.playSnap();
-        draggingComponent = null;
-      }
-    });
-
-    // Trackpad / Mouse Wheel Rotation for Beam Linkages
-    canvas.addEventListener('wheel', (e) => {
-      if (selectedComponent && selectedComponent.type === 'beam') {
-        e.preventDefault();
-        selectedComponent.beamAngle += e.deltaY * 0.002;
-      }
-    }, { passive: false });
-
-    // Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space') {
-        e.preventDefault();
-        togglePower();
-      } else if (e.code === 'KeyR' && selectedComponent && selectedComponent.type === 'beam') {
-        selectedComponent.beamAngle += Math.PI / 12; // 15-degree increments
-        audio.playClick();
-      } else if ((e.code === 'Delete' || e.code === 'Backspace') && selectedComponent && !selectedComponent.isFixed) {
-        // Delete selected component & associated belts
-        belts = belts.filter(b => b.p1 !== selectedComponent && b.p2 !== selectedComponent);
-        components = components.filter(c => c !== selectedComponent);
-        selectedComponent = null;
-        audio.playClick();
-      }
-    });
-
-    // --- Master Power Toggle ---
-    function togglePower() {
-      audio.init();
-      isRunning = !isRunning;
-      updatePowerButtonUI();
-
-      if (isRunning) {
-        audio.startMotorSound();
-      } else {
-        audio.stopMotorSound();
+    // 2. Click to place armed tool
+    if (activeTool && remainingSupply(activeTool) > 0) {
+      var hitExisting = hitPartAt(gp.gx, gp.gy);
+      var snap = E.findSnapSuggestion(G, activeTool, gp.gx, gp.gy, null);
+      if (snap.ok && (!hitExisting || snap.stacked)) {
+        var prevS = serializeGraph(G);
+        var np = E.addPart(G, activeTool, snap.gx, snap.gy, { layer: snap.layer });
+        if (np) {
+          pushUndo(prevS);
+          if (snap.stacked) AudioFX.stackChime(); else AudioFX.snap(true);
+          if (remainingSupply(activeTool) <= 0) activeTool = null;
+          updateUI();
+          showCtxPill('part', np.id);
+          return;
+        }
       }
     }
 
-    function updatePowerButtonUI() {
-      const btn = document.getElementById('btn-power');
-      const icon = document.getElementById('power-icon');
-      const text = document.getElementById('power-text');
+    // 3. Click / Drag existing part or link
+    var p = hitPartAt(gp.gx, gp.gy);
+    if (p) {
+      activeTool = null; updateDockCounts();
+      if (p.fixed) {
+        showCtxPill('part', p.id);
+        AudioFX.click();
+        return;
+      }
+      dragInfo = {
+        mode: 'move',
+        id: p.id,
+        type: p.type,
+        origGx: p.gx,
+        origGy: p.gy,
+        origLayer: p.layer,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        moved: false,
+        gx: p.gx,
+        gy: p.gy,
+        snap: { ok: true, gx: p.gx, gy: p.gy, layer: p.layer }
+      };
+      hideCtxPill();
+      canvas.classList.add('dragging');
+      AudioFX.click();
+      return;
+    }
 
-      if (isRunning) {
-        btn.classList.add('btn-power-active');
-        icon.className = 'fa-solid fa-stop';
-        text.innerText = 'DISENGAGE MOTOR';
+    var L = hitLinkAt(gp.gx, gp.gy);
+    if (L) {
+      AudioFX.click();
+      showCtxPill('link', L.id);
+      return;
+    }
+
+    hideCtxPill();
+    activeTool = null;
+    updateDockCounts();
+  });
+
+  window.addEventListener('pointermove', function (ev) {
+    var gp = clientToGrid(ev.clientX, ev.clientY);
+    hoverPos = { gx: gp.gx, gy: gp.gy, clientX: ev.clientX, clientY: ev.clientY };
+
+    if (dragInfo) {
+      if (Math.hypot(ev.clientX - dragInfo.startX, ev.clientY - dragInfo.startY) > 6) {
+        dragInfo.moved = true;
+      }
+      dragInfo.gx = gp.gx;
+      dragInfo.gy = gp.gy;
+      dragInfo.snap = E.findSnapSuggestion(G, dragInfo.type, gp.gx, gp.gy, dragInfo.id || null);
+      $('hoverTip').hidden = true;
+      return;
+    }
+
+    // Hover telemetry
+    var p = (gp.gx >= 0 && gp.gx <= E.COLS && gp.gy >= 0 && gp.gy <= E.ROWS) ? hitPartAt(gp.gx, gp.gy) : null;
+    var tip = $('hoverTip');
+    if (p) {
+      var def = E.PART_DEFS[p.type];
+      var rel = (Math.abs(p.omega) / E.BASE_OMEGA);
+      var dirTxt = p.omega > 0.02 ? '↻ CW' : (p.omega < -0.02 ? '↺ CCW' : 'Idle');
+      var status = p.jammed ? '⚠️ JAMMED' :
+        (p.type === 'bellows' ? (p.powered ? ('💨 Pumping ' + rel.toFixed(1) + '×') : 'Needs Crank Rod') :
+        (p.powered ? ('⚡ ' + rel.toFixed(1) + '× Speed · 💪 ' + p.torque.toFixed(1) + '× · ' + dirTxt) : def.desc));
+      tip.innerHTML = '<b>' + def.name + '</b>' + (p.layer === 'front' ? ' (Stacked Axle)' : '') + '<br>' + status;
+      tip.style.left = Math.min(window.innerWidth - 220, ev.clientX + 14) + 'px';
+      tip.style.top = Math.max(60, ev.clientY - 42) + 'px';
+      tip.hidden = false;
+    } else {
+      tip.hidden = true;
+    }
+  });
+
+  window.addEventListener('pointerup', function (ev) {
+    if (!dragInfo) return;
+    var d = dragInfo;
+    dragInfo = null;
+    canvas.classList.remove('dragging');
+    var gp = clientToGrid(ev.clientX, ev.clientY);
+
+    if (d.mode === 'new') {
+      if (!d.moved) {
+        showToast('Tap anywhere on the pegboard to place ' + E.PART_DEFS[d.type].name);
+        return;
+      }
+      if (gp.gx < 0 || gp.gx > E.COLS || gp.gy < 0 || gp.gy > E.ROWS) return;
+      var snap = E.findSnapSuggestion(G, d.type, gp.gx, gp.gy, null);
+      if (snap.ok) {
+        var prev = serializeGraph(G);
+        var np = E.addPart(G, d.type, snap.gx, snap.gy, { layer: snap.layer });
+        if (np) {
+          pushUndo(prev);
+          spawnBurst(np.gx * E.CELL, np.gy * E.CELL, '#ffe08a', 8);
+          if (snap.stacked) AudioFX.stackChime(); else AudioFX.snap(true);
+          if (remainingSupply(d.type) <= 0) activeTool = null;
+          updateUI();
+          showCtxPill('part', np.id);
+        }
       } else {
-        btn.classList.remove('btn-power-active');
-        icon.className = 'fa-solid fa-play';
-        text.innerText = 'ENGAGE MOTOR';
+        showToast(snap.reason || 'Cannot place there');
+        AudioFX.jam();
+      }
+      return;
+    }
+
+    if (d.mode === 'move') {
+      if (!d.moved) {
+        showCtxPill('part', d.id);
+        return;
+      }
+      var part = G.partMap[d.id];
+      if (!part) return;
+      var mvSnap = E.findSnapSuggestion(G, d.type, gp.gx, gp.gy, d.id);
+      if (mvSnap.ok) {
+        if (mvSnap.gx !== d.origGx || mvSnap.gy !== d.origGy || mvSnap.layer !== d.origLayer) {
+          var prevMv = serializeGraph(G);
+          part.gx = mvSnap.gx; part.gy = mvSnap.gy; part.layer = mvSnap.layer;
+          pushUndo(prevMv);
+          spawnBurst(part.gx * E.CELL, part.gy * E.CELL, '#ffe08a', 6);
+          if (mvSnap.stacked) AudioFX.stackChime(); else AudioFX.snap(true);
+          updateUI();
+        }
+        showCtxPill('part', part.id);
+      } else {
+        showToast(mvSnap.reason || 'Invalid spot');
+        AudioFX.jam();
+      }
+    }
+  });
+
+  // ---------- Keyboard Shortcuts ----------
+  window.addEventListener('keydown', function (ev) {
+    var tg = ev.target;
+    if (tg && (tg.tagName === 'TEXTAREA' || tg.tagName === 'INPUT' || tg.tagName === 'SELECT' || tg.isContentEditable)) return;
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'z') {
+      ev.preventDefault(); ev.shiftKey ? redo() : undo();
+    } else if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'y') {
+      ev.preventDefault(); redo();
+    } else if (ev.code === 'Space') {
+      ev.preventDefault();
+      frozen = !frozen; updateUI(); AudioFX.click();
+    } else if (ev.key === 'h' || ev.key === 'H') {
+      if (!G.level.sandbox && G.level.hints && G.level.hints.length) {
+        showHint = !showHint; updateUI(); AudioFX.click();
+      }
+    } else if (ev.key === '1') { simSpeed = 0.25; updateUI(); AudioFX.click(); }
+    else if (ev.key === '2') { simSpeed = 0.5; updateUI(); AudioFX.click(); }
+    else if (ev.key === '3') { simSpeed = 1; updateUI(); AudioFX.click(); }
+    else if (ev.key === '4') { simSpeed = 2; updateUI(); AudioFX.click(); }
+    else if ((ev.key === 'Delete' || ev.key === 'Backspace') && selectedId) {
+      var prev = serializeGraph(G);
+      if (selectedKind === 'part' && E.removePart(G, selectedId)) {
+        pushUndo(prev); AudioFX.remove(); hideCtxPill(); updateUI();
+      } else if (selectedKind === 'link' && E.removeLink(G, selectedId)) {
+        pushUndo(prev); AudioFX.remove(); hideCtxPill(); updateUI();
+      }
+    } else if (ev.key === 'Escape') {
+      activeTool = null; linkSourceId = null; hideCtxPill(); updateDockCounts();
+    }
+  });
+
+  // ---------- Particles System ----------
+  function spawnBurst(x, y, col, n, type) {
+    for (var i = 0; i < (n || 6); i++) {
+      var a = Math.random() * Math.PI * 2, sp = 25 + Math.random() * 85;
+      particles.push({
+        type: type || 'spark',
+        x: x, y: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - (type === 'steam' ? 30 : 0),
+        life: 1,
+        maxLife: type === 'steam' ? 1.6 : (type === 'note' ? 2.0 : 1.0),
+        col: col || '#ffe08a',
+        r: type === 'steam' ? 4 + Math.random() * 5 : (type === 'note' ? 10 : 2.5),
+        glyph: type === 'note' ? ['♪', '♫', '♬'][Math.floor(Math.random() * 3)] : null
+      });
+    }
+  }
+
+  // ---------- Master Horologist Visual Art Renderer ----------
+  function drawGearShape(c, rPx, teeth, metalStyle, isFront) {
+    var inner = rPx - 6.5;
+
+    // Metallic Radial Gradient
+    var grad = c.createRadialGradient(-rPx * 0.25, -rPx * 0.25, rPx * 0.05, 0, 0, rPx);
+    var strokeCol = '#1c130b', highlightRim = 'rgba(255, 255, 255, 0.25)';
+
+    if (metalStyle === 'gold') {
+      grad.addColorStop(0, '#fffbe6');
+      grad.addColorStop(0.3, '#f5d47a');
+      grad.addColorStop(0.7, '#c89333');
+      grad.addColorStop(0.92, '#855711');
+      grad.addColorStop(1, '#472d06');
+    } else if (metalStyle === 'steel') {
+      grad.addColorStop(0, '#f8fafc');
+      grad.addColorStop(0.3, '#cbd5e1');
+      grad.addColorStop(0.7, '#64748b');
+      grad.addColorStop(0.92, '#334155');
+      grad.addColorStop(1, '#1e293b');
+      strokeCol = '#0f172a';
+    } else if (metalStyle === 'bronze') {
+      grad.addColorStop(0, '#ffedd5');
+      grad.addColorStop(0.3, '#ea9966');
+      grad.addColorStop(0.7, '#b45309');
+      grad.addColorStop(0.92, '#78350f');
+      grad.addColorStop(1, '#451a03');
+    } else if (metalStyle === 'motor') {
+      grad.addColorStop(0, '#fef08a');
+      grad.addColorStop(0.35, '#ca8a04');
+      grad.addColorStop(0.75, '#854d0e');
+      grad.addColorStop(1, '#422006');
+    } else {
+      grad.addColorStop(0, '#d1d5db');
+      grad.addColorStop(0.7, '#4b5563');
+      grad.addColorStop(1, '#1f2937');
+    }
+
+    c.fillStyle = grad; c.strokeStyle = strokeCol; c.lineWidth = 1.6;
+    c.beginPath();
+    for (var i = 0; i < teeth; i++) {
+      var a0 = (i / teeth) * Math.PI * 2;
+      var a1 = ((i + 0.24) / teeth) * Math.PI * 2;
+      var a2 = ((i + 0.5) / teeth) * Math.PI * 2;
+      var a3 = ((i + 0.74) / teeth) * Math.PI * 2;
+      var fn = i === 0 ? 'moveTo' : 'lineTo';
+      c[fn](Math.cos(a0) * inner, Math.sin(a0) * inner);
+      c.lineTo(Math.cos(a1) * rPx, Math.sin(a1) * rPx);
+      c.lineTo(Math.cos(a2) * rPx, Math.sin(a2) * rPx);
+      c.lineTo(Math.cos(a3) * inner, Math.sin(a3) * inner);
+    }
+    c.closePath(); c.fill(); c.stroke();
+
+    // Concentric machined groove ring
+    c.strokeStyle = highlightRim; c.lineWidth = 1;
+    c.beginPath(); c.arc(0, 0, inner - 2, 0, Math.PI * 2); c.stroke();
+
+    // Horological cutout spokes with bevel shadow
+    var spokes = teeth >= 30 ? 6 : (teeth >= 20 ? 4 : 3);
+    if (rPx > 20) {
+      c.fillStyle = '#140d08';
+      for (i = 0; i < spokes; i++) {
+        var sa = (i / spokes) * Math.PI * 2;
+        var cx = Math.cos(sa) * (inner * 0.54), cy = Math.sin(sa) * (inner * 0.54);
+        c.beginPath();
+        c.arc(cx, cy, inner * (spokes === 6 ? 0.17 : 0.2), 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = 'rgba(255, 255, 255, 0.18)'; c.lineWidth = 0.8; c.stroke();
+      }
+    }
+  }
+
+  function drawWheelArt(c, type, rPx, rot, powered, dir, jammed, isIcon) {
+    c.save();
+    c.rotate(rot);
+
+    if (type === 'gear-s') {
+      drawGearShape(c, rPx, 12, 'gold', false);
+    } else if (type === 'gear-m') {
+      drawGearShape(c, rPx, 24, 'steel', false);
+    } else if (type === 'gear-l') {
+      drawGearShape(c, rPx, 36, 'bronze', false);
+    } else if (type === 'pulley-s' || type === 'pulley-l') {
+      // Vulcanized grooved belt pulley
+      c.fillStyle = '#1e242b'; c.strokeStyle = '#94a3b8'; c.lineWidth = 2.4;
+      c.beginPath(); c.arc(0, 0, rPx, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.strokeStyle = '#0b0f14'; c.lineWidth = 4;
+      c.beginPath(); c.arc(0, 0, rPx - 4.5, 0, Math.PI * 2); c.stroke();
+      // Concentric brass hub
+      var pGrad = c.createRadialGradient(0, 0, 1, 0, 0, rPx * 0.55);
+      pGrad.addColorStop(0, '#fef08a'); pGrad.addColorStop(0.7, '#ca8a04'); pGrad.addColorStop(1, '#713f12');
+      c.fillStyle = pGrad; c.beginPath(); c.arc(0, 0, rPx * 0.55, 0, Math.PI * 2); c.fill();
+      // Traction notch
+      c.fillStyle = '#0f172a';
+      c.beginPath(); c.arc(rPx * 0.42, 0, Math.max(2.5, rPx * 0.12), 0, Math.PI * 2); c.fill();
+    } else if (type === 'ratchet') {
+      drawGearShape(c, rPx, 18, 'steel', false);
+      // Directional pawl arrow
+      c.strokeStyle = '#4ade80'; c.lineWidth = 2.8; c.lineCap = 'round';
+      c.beginPath();
+      if (dir >= 0) { c.arc(0, 0, rPx * 0.45, -1.2, 1.4); }
+      else { c.arc(0, 0, rPx * 0.45, 1.7, 4.3); }
+      c.stroke();
+    } else if (type === 'flywheel') {
+      drawGearShape(c, rPx, 24, 'gold', false);
+      // Heavy inertia rim with gold studs
+      c.strokeStyle = powered ? '#ffe08a' : '#d49f33'; c.lineWidth = 7;
+      c.beginPath(); c.arc(0, 0, rPx * 0.68, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#2d1d0c'; c.lineWidth = 3;
+      for (var k = 0; k < 3; k++) {
+        var ka = (k / 3) * Math.PI;
+        c.beginPath(); c.moveTo(Math.cos(ka) * -rPx * 0.6, Math.sin(ka) * -rPx * 0.6);
+        c.lineTo(Math.cos(ka) * rPx * 0.6, Math.sin(ka) * rPx * 0.6); c.stroke();
+      }
+    } else if (type === 'motor') {
+      drawGearShape(c, rPx, 24, 'motor', false);
+      // Steam cylinder hub
+      var mGrad = c.createRadialGradient(-3, -3, 2, 0, 0, rPx * 0.52);
+      mGrad.addColorStop(0, powered ? '#fffbeb' : '#fef08a');
+      mGrad.addColorStop(0.7, powered ? '#f59e0b' : '#b45309');
+      mGrad.addColorStop(1, '#451a03');
+      c.fillStyle = mGrad; c.beginPath(); c.arc(0, 0, rPx * 0.52, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#1c120a'; c.fillRect(-3, -rPx * 0.46, 6, rPx * 0.92);
+    } else if (type === 'chime') {
+      drawGearShape(c, rPx, 24, 'gold', false);
+      // Polished bronze chime bell cup
+      var cGrad = c.createRadialGradient(-2, -2, 1, 0, 0, rPx * 0.55);
+      cGrad.addColorStop(0, powered ? '#ffffff' : '#fef08a');
+      cGrad.addColorStop(0.6, powered ? '#facc15' : '#ca8a04');
+      cGrad.addColorStop(1, '#713f12');
+      c.fillStyle = cGrad; c.beginPath(); c.arc(0, 0, rPx * 0.55, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#3a2007'; c.beginPath(); c.arc(rPx * 0.32, 0, 5, 0, Math.PI * 2); c.fill();
+    } else if (type === 'dynamo') {
+      drawGearShape(c, rPx, 12, 'steel', false);
+      // Copper coil core
+      var dyGrad = c.createRadialGradient(0, 0, 2, 0, 0, rPx * 0.54);
+      dyGrad.addColorStop(0, powered ? '#67e8f9' : '#0891b2');
+      dyGrad.addColorStop(1, '#0e3b4a');
+      c.fillStyle = dyGrad; c.beginPath(); c.arc(0, 0, rPx * 0.54, 0, Math.PI * 2); c.fill();
+      // Twin carbon brushes
+      c.fillStyle = '#e2e8f0';
+      c.fillRect(-rPx * 0.52, -2, 6, 4); c.fillRect(rPx * 0.52 - 6, -2, 6, 4);
+    } else if (type === 'winch') {
+      drawGearShape(c, rPx, 36, 'bronze', false);
+      c.fillStyle = '#261b14'; c.beginPath(); c.arc(0, 0, rPx * 0.55, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = '#d4af37'; c.lineWidth = 2.5;
+      c.beginPath(); c.arc(0, 0, rPx * 0.44, 0, Math.PI * 2); c.stroke();
+    } else if (type === 'musicbox') {
+      drawGearShape(c, rPx, 24, 'steel', false);
+      c.fillStyle = '#e5c268'; c.beginPath(); c.arc(0, 0, rPx * 0.52, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#311740';
+      for (var m = 0; m < 6; m++) {
+        var ma = (m / 6) * Math.PI * 2;
+        c.beginPath(); c.arc(Math.cos(ma) * rPx * 0.3, Math.sin(ma) * rPx * 0.3, 2.2, 0, 7); c.fill();
       }
     }
 
-    document.getElementById('btn-power').addEventListener('click', togglePower);
+    if (!isIcon) {
+      // Polished brass center axle hub pin
+      var axGrad = c.createRadialGradient(-1, -1, 1, 0, 0, 5.5);
+      axGrad.addColorStop(0, jammed ? '#fca5a5' : '#fffbeb');
+      axGrad.addColorStop(0.7, jammed ? '#ef4444' : '#d97706');
+      axGrad.addColorStop(1, '#451a03');
+      c.fillStyle = axGrad; c.strokeStyle = '#1b120c'; c.lineWidth = 1.4;
+      c.beginPath(); c.arc(0, 0, 5.5, 0, Math.PI * 2); c.fill(); c.stroke();
+      c.fillStyle = '#1b120c'; c.beginPath(); c.arc(0, 0, 1.8, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  }
 
-    // Header Controls & Level Select
-    document.getElementById('level-select').addEventListener('change', (e) => {
-      loadLevel(parseInt(e.target.value));
+  function render() {
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+
+    // 1. Pegboard Background (Rich Mahogany Wood with subtle vignette)
+    var bgGrad = ctx.createRadialGradient(W_LOG / 2, H_LOG / 2, 80, W_LOG / 2, H_LOG / 2, W_LOG * 0.7);
+    bgGrad.addColorStop(0, '#241710');
+    bgGrad.addColorStop(0.7, '#19100a');
+    bgGrad.addColorStop(1, '#0e0906');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W_LOG, H_LOG);
+
+    // No-peg Open Bay zones
+    (G.level.noPegs || []).forEach(function (z) {
+      ctx.save();
+      ctx.fillStyle = '#0a0604';
+      ctx.fillRect(z.x * E.CELL, z.y * E.CELL, z.w * E.CELL, z.h * E.CELL);
+      ctx.strokeStyle = 'rgba(92, 225, 230, 0.35)'; ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+      ctx.strokeRect(z.x * E.CELL + 2, z.y * E.CELL + 2, z.w * E.CELL - 4, z.h * E.CELL - 4);
+      ctx.fillStyle = 'rgba(180, 215, 225, 0.4)'; ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('OPEN BAY (Belts & Rods Only)', (z.x + z.w / 2) * E.CELL, (z.y + z.h / 2) * E.CELL);
+      ctx.restore();
     });
 
-    document.getElementById('btn-reset').addEventListener('click', () => {
-      loadLevel(currentLevel);
+    // Recessed Brass Peg Sockets
+    for (var gx = 1; gx < E.COLS; gx++) {
+      for (var gy = 1; gy < E.ROWS; gy++) {
+        if (gx >= E.COLS - 1 || gy >= E.ROWS - 1) continue;
+        var blocked = false;
+        (G.level.noPegs || []).forEach(function (z) {
+          if (gx >= z.x && gx <= z.x + z.w && gy >= z.y && gy <= z.y + z.h) blocked = true;
+        });
+        if (blocked) continue;
+        var px = gx * E.CELL, py = gy * E.CELL;
+        ctx.fillStyle = '#090503';
+        ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = 'rgba(228, 182, 83, 0.22)'; ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+
+    // 2. Obstacles (Steel Machine Chassis with Rivets)
+    (G.level.obstacles || []).forEach(function (obs) {
+      var x = obs.x * E.CELL, y = obs.y * E.CELL, w = obs.w * E.CELL, h = obs.h * E.CELL;
+      ctx.save();
+      var chGrad = ctx.createLinearGradient(x, y, x, y + h);
+      chGrad.addColorStop(0, '#2c3542'); chGrad.addColorStop(1, '#1a2029');
+      ctx.fillStyle = chGrad; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.8;
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#cbd5e1';
+      [[x + 9, y + 9], [x + w - 9, y + 9], [x + 9, y + h - 9], [x + w - 9, y + h - 9]].forEach(function (rv) {
+        ctx.beginPath(); ctx.arc(rv[0], rv[1], 3, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = 'rgba(248, 113, 113, 0.85)'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('STEEL CHASSIS', x + w / 2, y + h / 2 + 3);
+      ctx.restore();
     });
 
-    document.getElementById('btn-clear').addEventListener('click', () => {
-      components = components.filter(c => c.isFixed);
-      belts = [];
-      audio.playClick();
+    // 3. Blueprint Ghost Hints (if toggled)
+    if (showHint && G.level.hints) {
+      G.level.hints.forEach(function (h) {
+        ctx.save();
+        if (h.kind === 'part') {
+          var rPx = E.PART_DEFS[h.type].r * E.CELL;
+          ctx.strokeStyle = 'rgba(92, 225, 230, 0.85)'; ctx.lineWidth = 2.5; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(h.gx * E.CELL, h.gy * E.CELL, rPx, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = 'rgba(92, 225, 230, 0.12)'; ctx.fill();
+          ctx.fillStyle = '#bff8fa'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+          var hName = E.PART_DEFS[h.type].name + (h.type === 'ratchet' ? (h.dir === -1 ? ' ↺' : ' ↻') : '');
+          if (h.layer === 'front') ctx.fillText('▲ STACK: ' + hName, h.gx * E.CELL, h.gy * E.CELL - rPx - 8);
+          else ctx.fillText(hName, h.gx * E.CELL, h.gy * E.CELL + rPx + 14);
+        }
+        ctx.restore();
+      });
+    }
+
+    // 4. Belts & Crank Rods
+    G.links.forEach(function (L) {
+      var a = G.partMap[L.a], b = G.partMap[L.b];
+      if (!a || !b) return;
+      var ax = a.gx * E.CELL, ay = a.gy * E.CELL, bx = b.gx * E.CELL, by = b.gy * E.CELL;
+      ctx.save();
+
+      if (L.kind === 'belt') {
+        var rA = E.PART_DEFS[a.type].beltRadius * E.CELL * 0.78;
+        var rB = E.PART_DEFS[b.type].beltRadius * E.CELL * 0.78;
+        var ang = Math.atan2(by - ay, bx - ax);
+        var nx = -Math.sin(ang), ny = Math.cos(ang);
+
+        // Belt shadow
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)'; ctx.lineWidth = 8;
+        ctx.beginPath();
+        if (L.crossed) {
+          ctx.moveTo(ax + nx * rA + 3, ay + ny * rA + 4); ctx.lineTo(bx - nx * rB + 3, by - ny * rB + 4);
+          ctx.moveTo(ax - nx * rA + 3, ay - ny * rA + 4); ctx.lineTo(bx + nx * rB + 3, by + ny * rB + 4);
+        } else {
+          ctx.moveTo(ax + nx * rA + 3, ay + ny * rA + 4); ctx.lineTo(bx + nx * rB + 3, by + ny * rB + 4);
+          ctx.moveTo(ax - nx * rA + 3, ay - ny * rA + 4); ctx.lineTo(bx - nx * rB + 3, by - ny * rB + 4);
+        }
+        ctx.stroke();
+
+        // Main belt casing
+        ctx.strokeStyle = L.blocked ? '#ef4444' : (selectedId === L.id ? '#5ce1e6' : '#1b140f');
+        ctx.lineWidth = 6.5;
+        ctx.beginPath();
+        if (L.crossed) {
+          ctx.moveTo(ax + nx * rA, ay + ny * rA); ctx.lineTo(bx - nx * rB, by - ny * rB);
+          ctx.moveTo(ax - nx * rA, ay - ny * rA); ctx.lineTo(bx + nx * rB, by + ny * rB);
+        } else {
+          ctx.moveTo(ax + nx * rA, ay + ny * rA); ctx.lineTo(bx + nx * rB, by + ny * rB);
+          ctx.moveTo(ax - nx * rA, ay - ny * rA); ctx.lineTo(bx - nx * rB, by - ny * rB);
+        }
+        ctx.stroke();
+
+        // Animated traction stitching along belt
+        ctx.strokeStyle = L.active ? (L.crossed ? '#f59e0b' : '#c07b42') : '#6d4b2d';
+        ctx.lineWidth = 2.6;
+        if (L.active) {
+          ctx.setLineDash([8, 6]);
+          ctx.lineDashOffset = -G.time * 45 * (a.omega >= 0 ? 1 : -1);
+        }
+        ctx.stroke();
+
+        if (L.crossed) {
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.arc((ax + bx) / 2, (ay + by) / 2, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1b120c'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('×', (ax + bx) / 2, (ay + by) / 2 + 3.5);
+        }
+      } else {
+        // Crank Rod (Steel connecting beam with bronze pivots)
+        var crankA = a.type === 'bellows' ? 0 : 13;
+        var crankB = b.type === 'bellows' ? 0 : 13;
+        var p1x = ax + Math.cos(a.rot) * crankA, p1y = ay + Math.sin(a.rot) * crankA;
+        var p2x = b.type === 'bellows' ? (bx + Math.sin(b.pistonPhase) * 14) : (bx + Math.cos(b.rot) * crankB);
+        var p2y = b.type === 'bellows' ? by : (by + Math.sin(b.rot) * crankB);
+
+        // Rod shadow
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(p1x + 3, p1y + 4); ctx.lineTo(p2x + 3, p2y + 4); ctx.stroke();
+
+        // Polished steel beam
+        ctx.strokeStyle = selectedId === L.id ? '#5ce1e6' : '#94a3b8';
+        ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2.5; ctx.stroke();
+
+        // Bronze end-pin bushings
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.arc(p1x, p1y, 4.8, 0, 7); ctx.arc(p2x, p2y, 4.8, 0, 7); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(p1x, p1y, 1.8, 0, 7); ctx.arc(p2x, p2y, 1.8, 0, 7); ctx.fill();
+      }
+      ctx.restore();
     });
 
-    document.getElementById('btn-next-level').addEventListener('click', () => {
-      const next = currentLevel === 0 ? 1 : (currentLevel >= 4 ? 0 : currentLevel + 1);
-      loadLevel(next);
+    // Live Wiring Preview Line
+    if (linkSourceId && hoverPos) {
+      var src = G.partMap[linkSourceId];
+      if (src) {
+        var tgt = hitPartAt(hoverPos.gx, hoverPos.gy);
+        var valid = tgt ? E.canConnectLink(G, activeTool, linkSourceId, tgt.id).ok : true;
+        ctx.save();
+        ctx.strokeStyle = valid ? '#ffe08a' : '#f87171';
+        ctx.lineWidth = 3.5; ctx.setLineDash([7, 5]);
+        ctx.beginPath(); ctx.moveTo(src.gx * E.CELL, src.gy * E.CELL);
+        ctx.lineTo((tgt ? tgt.gx : hoverPos.gx) * E.CELL, (tgt ? tgt.gy : hoverPos.gy) * E.CELL);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 5. Parts Rendered (Sorted: Back / Both first, then Front stacked with 3D drop shadow!)
+    var sorted = G.parts.slice().sort(function (a, b) {
+      var wa = a.layer === 'front' ? 2 : (a.layer === 'both' ? 1 : 0);
+      var wb = b.layer === 'front' ? 2 : (b.layer === 'both' ? 1 : 0);
+      return wa - wb;
     });
 
-    // --- Initialize ---
-    loadLevel(1);
-    requestAnimationFrame(render);
-  </script>
+    sorted.forEach(function (p) {
+      var px = p.gx * E.CELL, py = p.gy * E.CELL;
+      var baseR = E.PART_DEFS[p.type].r * E.CELL;
+      var rPx = (p.layer === 'front' ? baseR * 0.86 : baseR) - 2;
+
+      ctx.save();
+      ctx.translate(px, py);
+
+      // Coaxial Stacking 3D Drop Shadow
+      if (p.layer === 'front') {
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+        ctx.beginPath(); ctx.arc(4, 6, rPx + 2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else {
+        // Soft ambient shadow for back layer
+        ctx.save();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.beginPath(); ctx.arc(2, 3, rPx + 1, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      if (p.type === 'bellows') {
+        var sq = Math.sin(p.pistonPhase) * 0.22;
+        ctx.fillStyle = '#4a2e1b'; ctx.strokeStyle = '#e4b653'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.roundRect(-36, -28 + sq * 12, 72, 56 - sq * 24, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = p.powered ? '#fb923c' : '#7c3d1e';
+        ctx.fillRect(-24, -10, 48, 20);
+        ctx.fillStyle = '#ffe08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('BELLOWS', 0, 4);
+      } else {
+        drawWheelArt(ctx, p.type, rPx, p.rot + p.phaseOffset, p.powered, p.dir, p.jammed, false);
+      }
+
+      // Selection / Jammed Halo
+      if (selectedId === p.id || linkSourceId === p.id) {
+        ctx.strokeStyle = '#5ce1e6'; ctx.lineWidth = 2.8; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.arc(0, 0, rPx + 6, 0, Math.PI * 2); ctx.stroke();
+      } else if (p.jammed) {
+        ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, rPx + 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#f87171'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('JAMMED!', 0, -rPx - 8);
+      }
+
+      // Target Progress Rings
+      if (E.isTargetType(p.type)) {
+        drawTargetBadge(ctx, p, rPx);
+      } else if (p.type === 'motor') {
+        var tag = p.motorMode === 'pulse' ? 'PULSE' : (p.motorMode === 'reverse' ? 'FLIP ↻↺' : 'STEAM');
+        ctx.fillStyle = '#ffe08a'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tag, 0, rPx + 14);
+      } else if (p.type === 'ratchet') {
+        ctx.fillStyle = '#4ade80'; ctx.font = 'bold 10.5px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(p.dir === 1 ? '↻ ONLY' : '↺ ONLY', 0, rPx + 14);
+      }
+
+      // Spin Direction Indicator Arc
+      if (p.powered && !p.jammed && p.type !== 'bellows') {
+        var sgn = p.omega >= 0 ? 1 : -1;
+        var spRatio = Math.abs(p.omega) / E.BASE_OMEGA;
+        ctx.strokeStyle = spRatio >= 2.2 ? 'rgba(92,225,230,0.7)' : 'rgba(255,224,138,0.5)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, rPx + 4, G.time * p.omega, G.time * p.omega + sgn * 0.9, sgn < 0);
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    });
+
+    // 5b. Blueprint Ghost Hints for Belts & Rods (above parts so they are never hidden)
+    if (showHint && G.level.hints) {
+      var hintPos = function (ref) {
+        var m = /^hint(\d+)$/.exec(ref);
+        if (m) { var hp = G.level.hints[+m[1]]; return hp && hp.kind === 'part' ? { gx: hp.gx, gy: hp.gy } : null; }
+        var fp = G.partMap[ref];
+        return fp ? { gx: fp.gx, gy: fp.gy } : null;
+      };
+      G.level.hints.forEach(function (h) {
+        if (h.kind !== 'link') return;
+        var ha = hintPos(h.a), hb = hintPos(h.b);
+        if (!ha || !hb) return;
+        var x1 = ha.gx * E.CELL, y1 = ha.gy * E.CELL, x2 = hb.gx * E.CELL, y2 = hb.gy * E.CELL;
+        var isRod = h.linkKind === 'rod';
+        var txt = isRod ? 'CRANK ROD' : (h.crossed ? 'BELT — then Cross-Twist ✕' : 'BELT');
+        ctx.save();
+        ctx.strokeStyle = isRod ? 'rgba(203, 213, 225, 0.95)' : 'rgba(92, 225, 230, 0.95)';
+        ctx.lineWidth = 3.5; ctx.lineCap = 'round'; ctx.setLineDash([10, 7]);
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.arc(x2, y2, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        var mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+        var tw = ctx.measureText(txt).width + 12;
+        ctx.fillStyle = 'rgba(10, 6, 4, 0.88)';
+        ctx.fillRect(mx - tw / 2, my - 9, tw, 18);
+        ctx.fillStyle = isRod ? '#e2e8f0' : '#bff8fa';
+        ctx.fillText(txt, mx, my + 4);
+        ctx.restore();
+      });
+    }
+
+    // 6. Drag Ghost Preview
+    if (dragInfo && dragInfo.moved) {
+      var s = dragInfo.snap;
+      var gx = (s && s.gx != null) ? s.gx : Math.round(dragInfo.gx);
+      var gy = (s && s.gy != null) ? s.gy : Math.round(dragInfo.gy);
+      var rGhost = E.PART_DEFS[dragInfo.type].r * E.CELL;
+      ctx.save();
+      ctx.translate(gx * E.CELL, gy * E.CELL);
+      ctx.globalAlpha = 0.72;
+      drawWheelArt(ctx, dragInfo.type, s && s.layer === 'front' ? rGhost * 0.85 : rGhost - 2, 0, false, 1, false, false);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = (s && s.ok) ? (s.stacked ? '#5ce1e6' : '#4ade80') : '#f87171';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, rGhost + 4, 0, Math.PI * 2); ctx.stroke();
+      if (s && s.stacked) {
+        ctx.fillStyle = '#5ce1e6'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('+ STACK ON AXLE', 0, -rGhost - 10);
+      } else if (s && !s.ok) {
+        ctx.fillStyle = '#fecaca'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(s.reason, 0, -rGhost - 10);
+      }
+      ctx.restore();
+    }
+
+    // 7. Dynamic Particles (Steam, Electric Arcs, Notes, Sparks)
+    particles.forEach(function (pt) {
+      ctx.save();
+      var alpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.globalAlpha = alpha;
+      if (pt.type === 'note') {
+        ctx.fillStyle = pt.col; ctx.font = 'bold ' + Math.round(pt.r) + 'px sans-serif';
+        ctx.fillText(pt.glyph, pt.x, pt.y);
+      } else if (pt.type === 'steam') {
+        ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r * (2.2 - alpha), 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    });
+  }
+
+  function drawTargetBadge(c, p, rPx) {
+    c.strokeStyle = 'rgba(255,255,255,0.15)'; c.lineWidth = 4;
+    c.beginPath(); c.arc(0, 0, rPx + 6, 0, Math.PI * 2); c.stroke();
+
+    if (p.progress > 0.01) {
+      c.strokeStyle = p.progress >= 0.85 ? '#4ade80' : '#ffe08a';
+      c.lineWidth = 4.5;
+      c.beginPath();
+      c.arc(0, 0, rPx + 6, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p.progress);
+      c.stroke();
+    }
+
+    var lbl = '';
+    if (p.type === 'chime') {
+      lbl = p.reqDir === 1 ? 'BELL ↻' : (p.reqDir === -1 ? 'BELL ↺' : 'BELL');
+      if (p.fragile) lbl = 'GLASS ' + (p.reqDir === 1 ? '↻' : '↺');
+    } else if (p.type === 'dynamo') {
+      lbl = '⚡ ' + (p.reqSpeed || 1.8) + '×';
+    } else if (p.type === 'winch') {
+      lbl = p.strain ? 'TOO WEAK!' : ('💪 ' + (p.reqTorque || 1.4) + '×');
+    } else if (p.type === 'bellows') {
+      lbl = '💨 CRANK';
+    } else if (p.type === 'musicbox') {
+      lbl = '🎵 ' + (p.reqDir === 1 ? '↻' : (p.reqDir === -1 ? '↺' : ''));
+    }
+
+    c.fillStyle = p.strain ? '#f87171' : (p.progress >= 0.85 ? '#4ade80' : '#f5ead6');
+    c.font = 'bold 11px sans-serif'; c.textAlign = 'center';
+    c.fillText(lbl, 0, rPx + 18);
+  }
+
+  // ---------- Simulation Loop ----------
+  function loop(ts) {
+    if (!lastTime) lastTime = ts;
+    var rawDt = Math.min(0.05, (ts - lastTime) / 1000);
+    var dt = rawDt * simSpeed;
+    lastTime = ts;
+
+    if (G) {
+      E.solveKinematics(G, dt, frozen);
+
+      // Ambient tick-tock escapement & sound synthesis
+      var totalSpin = 0;
+      G.parts.forEach(function (p) {
+        if (p.powered) totalSpin += Math.abs(p.omega);
+
+        // Music Box notes
+        if (p.type === 'musicbox' && p.noteTimer > 0.35) {
+          p.noteTimer = 0;
+          AudioFX.musicBoxNote(musicNoteStep++);
+          spawnBurst(p.gx * E.CELL, p.gy * E.CELL - 10, '#ffe08a', 1, 'note');
+        }
+
+        // Chime chime sound on progress completion
+        if (p.type === 'chime' && p.powered && Math.abs(p.omega) > 0.1 && Math.random() < 0.035 * simSpeed) {
+          AudioFX.bellChime(523.25);
+          spawnBurst(p.gx * E.CELL, p.gy * E.CELL - 10, '#ffe08a', 1, 'note');
+        }
+
+        // Steam Motor puffs
+        if (p.type === 'motor' && p.powered && Math.random() < 0.12 * simSpeed) {
+          AudioFX.steamPuff();
+          spawnBurst(p.gx * E.CELL - 14, p.gy * E.CELL - 16, 'rgba(235, 240, 250, 0.5)', 1, 'steam');
+        }
+
+        // Dynamo electric spark arcs
+        if (p.type === 'dynamo' && p.powered && (Math.abs(p.omega) / E.BASE_OMEGA) >= (p.reqSpeed || 1.8) * 0.8) {
+          if (Math.random() < 0.18 * simSpeed) {
+            AudioFX.electricSpark();
+            spawnBurst(p.gx * E.CELL, p.gy * E.CELL, '#67e8f9', 3, 'spark');
+          }
+        }
+
+        // Bellows pumping steam
+        if (p.type === 'bellows' && p.powered && Math.random() < 0.15 * simSpeed) {
+          spawnBurst(p.gx * E.CELL + 28, p.gy * E.CELL, '#fb923c', 2, 'spark');
+        }
+
+        // Strained or jammed friction sparks
+        if ((p.strain || p.jammed) && Math.random() < 0.16) {
+          spawnBurst(p.gx * E.CELL, p.gy * E.CELL, '#f87171', 2, 'spark');
+        }
+      });
+
+      // Synchronized Clockwork Tick-Tock
+      if (!frozen && totalSpin > 0.5) {
+        if (G.time - AudioFX.lastTickTime > 0.55 / Math.max(0.5, simSpeed)) {
+          AudioFX.lastTickTime = G.time;
+          AudioFX.clockTick((AudioFX.tickStep++ % 2) === 1);
+        }
+      }
+
+      AudioFX.setMotorHum(frozen ? 0 : Math.min(1, totalSpin / 14), simSpeed);
+
+      if (G.won && !winShown && !G.level.sandbox) {
+        winShown = true;
+        handleVictory();
+      }
+      render();
+    }
+
+    // Update particles
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var pt = particles[i];
+      pt.x += pt.vx * rawDt; pt.y += pt.vy * rawDt; pt.life -= rawDt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  function handleVictory() {
+    var lvl = G.level;
+    var used = E.countUserParts(G);
+    var stars = used <= lvl.par ? 3 : (used <= lvl.par + 2 ? 2 : 1);
+    save.stars[lvl.id] = Math.max(save.stars[lvl.id] || 0, stars);
+    save.best[lvl.id] = save.best[lvl.id] ? Math.min(save.best[lvl.id], used) : used;
+    if (lvl.id >= save.unlocked && lvl.id < 20) save.unlocked = lvl.id + 1;
+    persist();
+    updateUI();
+
+    var improved = lastWinUsed === null || used < lastWinUsed;
+    lastWinUsed = lastWinUsed === null ? used : Math.min(lastWinUsed, used);
+    if (!improved) {
+      showToast('Still solved — ' + used + ' parts (par ' + lvl.par + ')');
+      return;
+    }
+    AudioFX.win();
+
+    G.parts.forEach(function (p) {
+      if (E.isTargetType(p.type)) spawnBurst(p.gx * E.CELL, p.gy * E.CELL, '#4ade80', 20, 'spark');
+    });
+
+    $('winTitle').textContent = stars === 3 ? 'Masterpiece! (3★)' : 'Contraption Complete!';
+    $('winStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    $('winSub').textContent = stars === 3
+      ? 'Zero wasted parts—you matched Master Par!'
+      : ('Solved in ' + used + ' parts. Match ' + lvl.par + ' parts for 3★!');
+    $('winUsed').textContent = used;
+    $('winPar').textContent = lvl.par;
+    $('winBest').textContent = save.best[lvl.id];
+    $('btnNextLvl').hidden = (lvl.id >= 20);
+    $('ovWin').hidden = false;
+  }
+
+  // ---------- Level Select Modal ----------
+  function renderLevelSelect() {
+    var total = 0;
+    Object.keys(save.stars).forEach(function (k) { total += save.stars[k] || 0; });
+    $('uiTotalStars').textContent = total + ' / 60 ★ Earned • Unlock chapters as you go, or jump into Master Sandbox!';
+    var box = $('levelList');
+    box.innerHTML = '';
+    CHAPTERS.forEach(function (ch) {
+      var hdr = document.createElement('div'); hdr.className = 'chap-hdr';
+      hdr.innerHTML = '<h3>' + ch.title + '</h3><span>' + ch.subtitle + '</span>';
+      box.appendChild(hdr);
+      var grid = document.createElement('div'); grid.className = 'lvl-grid';
+      LEVELS.filter(function (l) { return l.chapter === ch.id; }).forEach(function (l) {
+        var locked = l.id > save.unlocked;
+        var st = save.stars[l.id] || 0;
+        var b = document.createElement('button');
+        b.className = 'lcard' + (l.id === G.level.id ? ' cur' : '') + (locked ? ' locked' : '');
+        b.disabled = locked;
+        b.innerHTML = '<span class="ln">LVL ' + l.id + '</span><span class="lt">' + l.name + '</span><span class="ls">' + ('★'.repeat(st) + '☆'.repeat(3 - st)) + '</span>';
+        b.onclick = function () { $('ovLevels').hidden = true; loadLevelById(l.id); };
+        grid.appendChild(b);
+      });
+      box.appendChild(grid);
+    });
+  }
+
+  // ---------- Sandbox Blueprint Presets ----------
+  // Preset part ids use an 'x' prefix so they can never collide with ids the engine hands out ('p1', 'p2', ...).
+  // Fixed sandbox machines: m1 motor, t1 chime, t2 dynamo, t3 winch, t4 bellows, t5 music box.
+  var SANDBOX_PRESETS = {
+    piston: {
+      parts: [
+        { id: 'x1', type: 'gear-m', gx: 8, gy: 7, layer: 'back' },
+        { id: 'x2', type: 'bellows', gx: 6, gy: 11, layer: 'both' },
+        { id: 'x3', type: 'pulley-s', gx: 16, gy: 9, layer: 'back' }
+      ],
+      links: [
+        { id: 'l1', kind: 'rod', a: 'x1', b: 'x2' },
+        { id: 'l2', kind: 'belt', a: 'x1', b: 'x3', crossed: false },
+        { id: 'l3', kind: 'rod', a: 'x3', b: 't4' }
+      ]
+    },
+    escapement: {
+      parts: [
+        { id: 'x1', type: 'gear-m', gx: 8, gy: 7, layer: 'back' },
+        { id: 'x2', type: 'ratchet', gx: 8, gy: 3, layer: 'back', dir: 1 }
+      ],
+      links: [
+        { id: 'l1', kind: 'belt', a: 'x2', b: 't1', crossed: false }
+      ]
+    },
+    dynamo: {
+      parts: [
+        { id: 'x1', type: 'gear-s', gx: 4, gy: 4, layer: 'back' },
+        { id: 'x2', type: 'gear-l', gx: 4, gy: 4, layer: 'front' },
+        { id: 'x3', type: 'dynamo', gx: 8, gy: 4, layer: 'both' },
+        { id: 'x4', type: 'pulley-s', gx: 12, gy: 7, layer: 'front' },
+        { id: 'x5', type: 'dynamo', gx: 17, gy: 7, layer: 'both' }
+      ],
+      links: [
+        { id: 'l1', kind: 'belt', a: 'm1', b: 'x4', crossed: true },
+        { id: 'l2', kind: 'belt', a: 'x4', b: 'x5', crossed: false }
+      ]
+    },
+    orrery: {
+      parts: [
+        { id: 'x1', type: 'gear-s', gx: 4, gy: 4, layer: 'back' },
+        { id: 'x2', type: 'gear-l', gx: 4, gy: 4, layer: 'front' },
+        { id: 'x3', type: 'pulley-l', gx: 6, gy: 11, layer: 'back' },
+        { id: 'x4', type: 'pulley-s', gx: 6, gy: 11, layer: 'front' }
+      ],
+      links: [
+        { id: 'l1', kind: 'belt', a: 'm1', b: 't1', crossed: true },
+        { id: 'l2', kind: 'belt', a: 'm1', b: 't5', crossed: false },
+        { id: 'l3', kind: 'belt', a: 'x2', b: 't2', crossed: false },
+        { id: 'l4', kind: 'belt', a: 'm1', b: 'x3', crossed: false },
+        { id: 'l5', kind: 'belt', a: 'x4', b: 't3', crossed: false },
+        { id: 'l6', kind: 'rod', a: 't2', b: 't4' }
+      ]
+    }
+  };
+
+  function loadPreset(key) {
+    if (!G.level.sandbox || !SANDBOX_PRESETS[key]) return;
+    var snap = SANDBOX_PRESETS[key];
+    var prev = serializeGraph(G);
+    loadLevelById(0);
+    snap.parts.forEach(function (p) {
+      E.addPart(G, p.type, p.gx, p.gy, { id: p.id, layer: p.layer, dir: p.dir || 1 });
+    });
+    snap.links.forEach(function (L) {
+      E.addLink(G, L.kind, L.a, L.b, { id: L.id, crossed: !!L.crossed });
+    });
+    pushUndo(prev);
+    AudioFX.snap(true);
+    updateUI();
+    showToast('Loaded blueprint preset!');
+  }
+
+  // ---------- Wire Buttons & Listeners ----------
+  $('btnDismissTip').onclick = function () {
+    tipDismissedForLevel = true;
+    $('tutorialTip').hidden = true;
+  };
+  $('btnStartPlay').onclick = function () {
+    AudioFX.init();
+    save.welcomed = true; persist();
+    $('ovWelcome').hidden = true;
+  };
+  $('btnOpenMapFromWelcome').onclick = function () {
+    AudioFX.init();
+    save.welcomed = true; persist();
+    $('ovWelcome').hidden = true;
+    renderLevelSelect();
+    $('ovLevels').hidden = false;
+  };
+  $('btnLevels').onclick = function () { AudioFX.click(); renderLevelSelect(); $('ovLevels').hidden = false; };
+  $('btnCloseLevels').onclick = function () { $('ovLevels').hidden = true; };
+  $('btnSandbox').onclick = function () { $('ovLevels').hidden = true; loadLevelById(0); };
+  $('btnHelp').onclick = function () { $('ovWelcome').hidden = false; };
+
+  $('btnFreeze').onclick = function () { frozen = !frozen; updateUI(); AudioFX.click(); };
+  $('btnSpeed').onclick = function () {
+    var speeds = [0.25, 0.5, 1, 2];
+    var nextIdx = (speeds.indexOf(simSpeed) + 1) % speeds.length;
+    simSpeed = speeds[nextIdx];
+    updateUI(); AudioFX.click();
+    showToast('Simulation speed: ' + simSpeed + '×', 1200);
+  };
+  $('btnHint').onclick = function () {
+    showHint = !showHint; updateUI(); AudioFX.click();
+    if (showHint) showToast('Ghost blueprints shown on pegboard!', 2000);
+  };
+  $('btnUndo').onclick = undo;
+  $('btnRedo').onclick = redo;
+  $('btnClear').onclick = function () {
+    var prev = serializeGraph(G);
+    loadLevelById(G.level.id);
+    undoStack = [prev]; updateUndoBtns();
+    AudioFX.remove();
+  };
+  $('btnSound').onclick = function () {
+    AudioFX.init();
+    AudioFX.setMuted(!AudioFX.muted);
+    $('btnSound').textContent = AudioFX.muted ? '🔇' : '🔊';
+    $('btnSound').classList.toggle('on', !AudioFX.muted);
+  };
+  $('btnNextLvl').onclick = function () {
+    $('ovWin').hidden = true;
+    loadLevelById(Math.min(20, G.level.id + 1));
+  };
+  $('btnKeepTinkering').onclick = function () { $('ovWin').hidden = true; };
+  $('btnWinLevels').onclick = function () { $('ovWin').hidden = true; renderLevelSelect(); $('ovLevels').hidden = false; };
+
+  // Sandbox Presets & Share Modal
+  $('selPreset').onchange = function (ev) {
+    var val = ev.target.value;
+    if (val) loadPreset(val);
+    ev.target.value = '';
+  };
+  $('btnShare').onclick = function () {
+    $('txtShare').value = serializeGraph(G);
+    $('ovShare').hidden = false;
+  };
+  $('btnCloseShare').onclick = function () { $('ovShare').hidden = true; };
+  $('btnCopyShare').onclick = function () {
+    var txt = $('txtShare');
+    txt.select();
+    navigator.clipboard.writeText(txt.value).then(function () {
+      showToast('Blueprint copied to clipboard!');
+    }).catch(function () {
+      showToast('Select text and copy manually');
+    });
+  };
+  $('btnLoadShare').onclick = function () {
+    try {
+      var str = $('txtShare').value.trim();
+      if (!str) return;
+      var prev = serializeGraph(G);
+      restoreGraph(str);
+      pushUndo(prev);
+      $('ovShare').hidden = true;
+      showToast('Blueprint successfully loaded!');
+    } catch (e) {
+      showToast('Invalid blueprint JSON');
+    }
+  };
+
+  // ---------- Boot ----------
+  window.addEventListener('resize', resize);
+  $('btnSound').textContent = AudioFX.muted ? '🔇' : '🔊';
+  $('btnSound').classList.toggle('on', !AudioFX.muted);
+  loadLevelById(Math.min(20, save.unlocked || 1));
+  if (save.welcomed) $('ovWelcome').hidden = true;
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
