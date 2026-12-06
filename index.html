@@ -347,6 +347,7 @@ button:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; 
       <button id="btnClear" class="tbtn" title="Clear Your Parts">Clear</button>
       <button id="btnSound" class="tbtn on" title="Toggle Sound">🔊</button>
       <button id="btnHelp" class="tbtn" title="How to Play">?</button>
+      <button id="btnFull" class="tbtn" title="Full Screen (F)">⛶</button>
     </div>
   </header>
 
@@ -390,6 +391,7 @@ button:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; 
         <b>Small → Big</b> pulls <b>Stronger 💪</b>.
       </div>
     </div>
+    <p class="sub" style="font-size:12px;margin-top:10px">🖱️ <b>Right-click</b> removes a part or belt · <b>double-click</b> a belt to cross it · <b>F</b> full screen<br>🎮 <b>Xbox:</b> stick moves the pointer, <b>A</b> grab/drop, <b>B</b> remove, <b>X</b> hint, <b>Y</b> run/freeze, <b>LB/RB</b> undo/redo, <b>Menu</b> full screen</p>
     <div class="m-actions">
       <button id="btnStartPlay" class="btn-pri">Start Workshop</button>
       <button id="btnOpenMapFromWelcome" class="btn-sec">Choose Level (20 + Sandbox)</button>
@@ -2207,10 +2209,34 @@ window.ClockworkLevels = (function () {
   function canAcceptRod(p) { return p.type === 'bellows' || E.PART_DEFS[p.type].teeth > 0 || E.PART_DEFS[p.type].beltRadius > 0; }
 
   // ---------- Pointer Interactions ----------
+  canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
+  function quickRemoveAt(gx, gy) {
+    var prev = serializeGraph(G);
+    var hp = hitPartAt(gx, gy);
+    if (hp && !hp.fixed) {
+      if (E.removePart(G, hp.id)) { pushUndo(prev); AudioFX.remove(); hideCtxPill(); updateUI(); }
+      return true;
+    }
+    var hl = hitLinkAt(gx, gy);
+    if (hl && E.removeLink(G, hl.id)) { pushUndo(prev); AudioFX.remove(); hideCtxPill(); updateUI(); return true; }
+    if (activeTool || linkSourceId) { activeTool = null; linkSourceId = null; hideCtxPill(); updateDockCounts(); return true; }
+    return false;
+  }
+  canvas.addEventListener('dblclick', function (ev) {
+    var gp = clientToGrid(ev.clientX, ev.clientY);
+    var L = hitLinkAt(gp.gx, gp.gy);
+    if (L && L.kind === 'belt') {
+      var prev = serializeGraph(G);
+      L.crossed = !L.crossed;
+      pushUndo(prev); AudioFX.snap(true); updateUI(); showCtxPill('link', L.id);
+      showToast(L.crossed ? 'Belt crossed — the wheels now spin opposite ways' : 'Belt straightened');
+    }
+  });
   canvas.addEventListener('pointerdown', function (ev) {
     ev.preventDefault();
     AudioFX.init();
     var gp = clientToGrid(ev.clientX, ev.clientY);
+    if (ev.button === 2) { quickRemoveAt(gp.gx, gp.gy); return; }
 
     // 1. If currently in wiring mode (Belt or Rod)
     if (activeTool === 'belt' || activeTool === 'rod' || linkSourceId) {
@@ -2957,9 +2983,12 @@ window.ClockworkLevels = (function () {
       lbl = p.reqDir === 1 ? 'BELL ↻' : (p.reqDir === -1 ? 'BELL ↺' : 'BELL');
       if (p.fragile) lbl = 'GLASS ' + (p.reqDir === 1 ? '↻' : '↺');
     } else if (p.type === 'dynamo') {
-      lbl = '⚡ ' + (p.reqSpeed || 1.8) + '×';
+      var curS = Math.abs(p.omega) / E.BASE_OMEGA, needS = (p.reqSpeed || 1.8);
+      lbl = (p.powered && curS < needS) ? ('⚡ ' + curS.toFixed(1) + ' / ' + needS + '×') : ('⚡ ' + needS + '×');
+      if (p.powered && curS < needS) p.strain = true; else if (p.type === 'dynamo') p.strain = false;
     } else if (p.type === 'winch') {
-      lbl = p.strain ? 'TOO WEAK!' : ('💪 ' + (p.reqTorque || 1.4) + '×');
+      var needT = (p.reqTorque || 1.4);
+      lbl = p.strain ? ('💪 ' + (p.torque || 0).toFixed(1) + ' / ' + needT + '× TOO WEAK') : ('💪 ' + needT + '×');
     } else if (p.type === 'bellows') {
       lbl = '💨 CRANK';
     } else if (p.type === 'musicbox') {
@@ -3281,6 +3310,78 @@ window.ClockworkLevels = (function () {
   if (save.welcomed) $('ovWelcome').hidden = true;
   resize();
   requestAnimationFrame(loop);
+})();
+</script>
+<script>
+/* Xbox controller cursor (added Dec 6 2026): left stick moves a pointer, A = click/drag, B = back/remove, more per game. */
+(function(){
+  var cur=document.createElement('div');
+  cur.id='padCursor';
+  cur.style.cssText='position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:3px solid #ffe08a;box-shadow:0 0 0 2px #000,0 0 14px #ffe08a;pointer-events:none;z-index:99999;display:none;transition:transform .08s';
+  document.addEventListener('DOMContentLoaded',function(){document.body.appendChild(cur);});
+  if(document.body)document.body.appendChild(cur);
+  var x=innerWidth/2,y=innerHeight/2,prev={},downEl=null,active=false,lastT=0;
+  window.PadCursor={x:function(){return x;},y:function(){return y;},on:{},active:function(){return active;}};
+  function ev(type,el,btn){
+    var o={clientX:x,clientY:y,bubbles:true,cancelable:true,button:btn||0,buttons:type==='pointerup'?0:(btn===2?2:1),pointerId:7,pointerType:'mouse',isPrimary:true};
+    try{el.dispatchEvent(new PointerEvent(type,o));}catch(e){el.dispatchEvent(new MouseEvent(type,o));}
+  }
+  function rumble(p,ms,s){try{if(p.vibrationActuator)p.vibrationActuator.playEffect('dual-rumble',{duration:ms||60,strongMagnitude:s||.3,weakMagnitude:.4});}catch(e){}}
+  function tick(t){
+    requestAnimationFrame(tick);
+    var dt=Math.min(.05,(t-(lastT||t))/1000);lastT=t;
+    var pads=navigator.getGamepads?navigator.getGamepads():[];var p=null;
+    for(var i=0;i<pads.length;i++)if(pads[i]&&pads[i].connected){p=pads[i];break;}
+    if(!p)return;
+    var ax=p.axes[0]||0,ay=p.axes[1]||0,m=Math.hypot(ax,ay);
+    var b=function(i){return !!(p.buttons[i]&&p.buttons[i].pressed);};
+    var any=m>.2;for(var k=0;k<16;k++)if(b(k))any=true;
+    if(any&&!active){active=true;cur.style.display='block';}
+    if(m>.2){var sp=(b(10)?1500:650)*Math.pow(Math.min(1,(m-.2)/.8),1.6);x=Math.max(0,Math.min(innerWidth-1,x+ax/m*sp*dt*m));y=Math.max(0,Math.min(innerHeight-1,y+ay/m*sp*dt*m));
+      cur.style.left=x+'px';cur.style.top=y+'px';
+      if(downEl)ev('pointermove',document.elementFromPoint(x,y)||document.body,0);
+      else{var h=document.elementFromPoint(x,y);if(h)ev('pointermove',h,0);}}
+    var A=b(0);
+    if(A&&!prev[0]){cur.style.display='block';downEl=document.elementFromPoint(x,y);if(downEl){cur.style.transform='scale(.8)';ev('pointerdown',downEl,0);if(PadCursor.mouse)ev('mousedown',downEl,0);rumble(p,40,.1);}}
+    if(!A&&prev[0]&&downEl){var up=document.elementFromPoint(x,y)||document.body;cur.style.transform='';ev('pointerup',up,0);if(PadCursor.mouse)ev('mouseup',up,0);if(up===downEl&&up.tagName!=='CANVAS'&&typeof up.click==='function')up.click();else if(up===downEl&&up.tagName==='CANVAS')ev('click',up,0);downEl=null;}
+    for(var j=1;j<16;j++){if(b(j)&&!prev[j]){var f=PadCursor.on[j];if(f){f(p,x,y);rumble(p,40,.1);}}}
+    for(var q=0;q<16;q++)prev[q]=b(q);
+  }
+  requestAnimationFrame(tick);
+  addEventListener('mousemove',function(){if(active&&!downEl){active=false;cur.style.display='none';}});
+})();
+
+</script>
+<script>
+(function(){
+  var fsb=document.getElementById('btnFull');
+  var de=document.documentElement;
+  function fsOn(){return document.fullscreenElement||document.webkitFullscreenElement;}
+  function toggleFS(){ if(fsOn()){(document.exitFullscreen||document.webkitExitFullscreen).call(document);} else {(de.requestFullscreen||de.webkitRequestFullscreen).call(de);} }
+  if(!(de.requestFullscreen||de.webkitRequestFullscreen)) fsb.style.display='none';
+  fsb.onclick=toggleFS;
+  addEventListener('keydown',function(e){ if((e.key==='f'||e.key==='F')&&!/INPUT|TEXTAREA/.test(e.target.tagName)) toggleFS(); });
+  function key(k,code,mods){ var o={key:k,code:code||k,bubbles:true}; for(var m in (mods||{}))o[m]=mods[m]; window.dispatchEvent(new KeyboardEvent('keydown',o)); }
+  function clickId(id){ var b=document.getElementById(id); if(b&&!b.disabled&&b.offsetParent!==null) b.click(); }
+  // B: remove the part or belt under the cursor (like right-click), or close an open window
+  PadCursor.on[1]=function(p,x,y){
+    var ov=[].slice.call(document.querySelectorAll('.overlay:not([hidden]),[id^=ov]:not([hidden])')).filter(function(o){return o.offsetParent!==null;});
+    if(ov.length){ var bk=ov[ov.length-1].querySelector('#btnCloseLevels,#btnCloseShare,#btnKeepTinkering,#btnStartPlay'); if(bk) bk.click(); return; }
+    var el=document.elementFromPoint(x,y);
+    if(el&&el.id==='board'){ el.dispatchEvent(new PointerEvent('pointerdown',{clientX:x,clientY:y,button:2,buttons:2,bubbles:true,cancelable:true,pointerId:8,pointerType:'mouse'})); }
+    else key('Escape');
+  };
+  PadCursor.on[2]=function(){ clickId('btnHint'); };          // X: hint
+  PadCursor.on[3]=function(){ key(' ','Space'); };            // Y: freeze / run
+  PadCursor.on[4]=function(){ clickId('btnUndo'); };          // LB: undo
+  PadCursor.on[5]=function(){ clickId('btnRedo'); };          // RB: redo
+  PadCursor.on[8]=function(){ clickId('btnLevels'); };        // View: level map
+  PadCursor.on[9]=function(){ toggleFS(); };                  // Menu: full screen
+  PadCursor.on[14]=function(){ clickId('btnSpeed'); };        // D-pad left/right: speed
+  PadCursor.on[15]=function(){ clickId('btnSpeed'); };
+  // Double-tap A on a belt crosses it, same as a mouse double-click
+  var lastA=0;
+  addEventListener('pointerdown',function(e){ if(e.pointerId!==7)return; var t=performance.now(); if(t-lastA<380&&e.target.id==='board'){ e.target.dispatchEvent(new MouseEvent('dblclick',{clientX:e.clientX,clientY:e.clientY,bubbles:true})); } lastA=t; },true);
 })();
 </script>
 </body>
